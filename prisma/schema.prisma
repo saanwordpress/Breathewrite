@@ -164,6 +164,9 @@ model CalendarEvent {
   meetingPassword String?
   externalEventId String?  // Google Calendar event id (for adding attendees)
 
+  classTypeId String?  // the class from the admin class list (null = custom one-off class)
+  classType   ClassType? @relation(fields: [classTypeId], references: [id], onDelete: SetNull)
+
   bookings    Booking[]
   
   createdAt   DateTime @default(now())
@@ -171,6 +174,7 @@ model CalendarEvent {
   
   @@index([date])
   @@index([isPublished, date])
+  @@index([classTypeId])
 }
 
 model ClassType {
@@ -182,6 +186,14 @@ model ClassType {
   isActive    Boolean  @default(true)
   deliveryMode String  @default("ONLINE") // Default format when this class is added to the calendar
   location    String?  // Default venue for in-person classes
+  slug        String?  @unique       // stable key packages refer to, e.g. "breathe-flow"
+  category    String   @default("GROUP") // "GROUP" or "PRIVATE"
+  summary     String?  // short description shown when booking
+  idealFor    String?
+  maxPlaces   Int?     // null = unlimited; 1 for private sessions
+  sortOrder   Int      @default(0)
+
+  events      CalendarEvent[]
   
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt

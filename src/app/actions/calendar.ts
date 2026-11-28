@@ -20,11 +20,27 @@ export type CalendarEventData = {
   price: number
   deliveryMode: 'ONLINE' | 'IN_PERSON'
   location?: string | null
+  classTypeId?: string | null // class picked from the admin class list; null = custom class
 }
 
 export type CalendarEventWithId = CalendarEventData & { 
   id: string 
   isPublished: boolean
+}
+
+const CLASS_SELECT = { id: true, slug: true, category: true, summary: true, maxPlaces: true, color: true } as const
+
+type ClassLink = { id: string; slug: string | null; category: string; summary: string | null; maxPlaces: number | null; color: string } | null
+
+function classFields(ct: ClassLink) {
+  return {
+    classTypeId: ct?.id ?? null,
+    classSlug: ct?.slug ?? null,
+    category: ct ? (ct.category === 'PRIVATE' ? 'PRIVATE' as const : 'GROUP' as const) : null,
+    summary: ct?.summary ?? null,
+    maxPlaces: ct?.maxPlaces ?? null,
+    color: ct?.color ?? null,
+  }
 }
 
 // Get all calendar events for a month (admin sees drafts too)
@@ -41,6 +57,7 @@ export async function getCalendarEvents(year: number, month: number, adminView =
         },
         orderBy: [{ date: 'asc' }, { startTime: 'asc' }],
         include: {
+          classType: { select: CLASS_SELECT },
           _count: {
             select: { bookings: { where: { status: { not: 'CANCELLED' } } } }
           }
@@ -58,6 +75,7 @@ export async function getCalendarEvents(year: number, month: number, adminView =
         location: e.location,
         isPublished: e.isPublished,
         bookingsCount: e._count.bookings,
+        ...classFields(e.classType),
       }))
     } catch (error) {
       console.warn('DB query failed, using local storage fallback for getCalendarEvents:', error)
@@ -98,6 +116,7 @@ export async function upsertCalendarEvent(input: CalendarEventData): Promise<{ s
             price: data.price,
             deliveryMode: data.deliveryMode,
             location: data.location || null,
+            classTypeId: data.classTypeId || null,
           },
         })
       } else {
@@ -111,6 +130,7 @@ export async function upsertCalendarEvent(input: CalendarEventData): Promise<{ s
             price: data.price,
             deliveryMode: data.deliveryMode,
             location: data.location || null,
+            classTypeId: data.classTypeId || null,
             isPublished: false,
           },
         })
@@ -202,6 +222,7 @@ export async function getCalendarEventById(id: string) {
       const event = await prisma.calendarEvent.findUnique({
         where: { id },
         include: {
+          classType: { select: CLASS_SELECT },
           _count: {
             select: { bookings: { where: { status: { not: 'CANCELLED' } } } }
           }
@@ -220,6 +241,7 @@ export async function getCalendarEventById(id: string) {
           location: event.location,
           isPublished: event.isPublished,
           bookingsCount: event._count.bookings,
+          ...classFields(event.classType),
         }
       }
     } catch (error) {

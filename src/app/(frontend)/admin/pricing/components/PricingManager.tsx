@@ -14,7 +14,42 @@ type ClassType = {
   isActive: boolean
   deliveryMode?: 'ONLINE' | 'IN_PERSON'
   location?: string | null
+  slug?: string | null
+  category?: 'GROUP' | 'PRIVATE'
+  summary?: string | null
+  maxPlaces?: number | null
 }
+
+type Category = 'GROUP' | 'PRIVATE'
+
+const field = 'w-full bg-white border border-border rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary'
+
+function DetailsFields({ category, summary, maxPlaces, onCategory, onSummary, onMaxPlaces }: {
+  category: Category; summary: string; maxPlaces: string
+  onCategory: (c: Category) => void; onSummary: (s: string) => void; onMaxPlaces: (m: string) => void
+}) {
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="space-y-1">
+        <label className="text-xs font-medium text-muted-foreground">Type</label>
+        <select value={category} onChange={e => { const c = e.target.value as Category; onCategory(c); if (c === 'PRIVATE' && !maxPlaces) onMaxPlaces('1') }} className={field}>
+          <option value="GROUP">Group class</option>
+          <option value="PRIVATE">Private session</option>
+        </select>
+      </div>
+      <div className="space-y-1">
+        <label className="text-xs font-medium text-muted-foreground">Max bookings (blank = no limit)</label>
+        <input type="number" min="1" value={maxPlaces} onChange={e => onMaxPlaces(e.target.value)} className={field} />
+      </div>
+      <div className="space-y-1 md:col-span-2">
+        <label className="text-xs font-medium text-muted-foreground">Short description (shown when booking)</label>
+        <textarea rows={2} maxLength={600} value={summary} onChange={e => onSummary(e.target.value)} className={field} />
+      </div>
+    </div>
+  )
+}
+
+const toPlaces = (v: string) => (parseInt(v) > 0 ? parseInt(v) : null)
 
 type Mode = 'ONLINE' | 'IN_PERSON'
 
@@ -62,6 +97,10 @@ export function PricingManager({ initialClassTypes }: { initialClassTypes: Class
   const [editColor, setEditColor] = useState('#4A6FA5')
   const [editMode, setEditMode] = useState<Mode>('ONLINE')
   const [editLocation, setEditLocation] = useState('')
+  const [editName, setEditName] = useState('')
+  const [editCategory, setEditCategory] = useState<Category>('GROUP')
+  const [editSummary, setEditSummary] = useState('')
+  const [editMaxPlaces, setEditMaxPlaces] = useState('')
 
   // New class state
   const [showAdd, setShowAdd] = useState(false)
@@ -71,6 +110,9 @@ export function PricingManager({ initialClassTypes }: { initialClassTypes: Class
   const [newColor, setNewColor] = useState('#56B6C2')
   const [newMode, setNewMode] = useState<Mode>('ONLINE')
   const [newLocation, setNewLocation] = useState('')
+  const [newCategory, setNewCategory] = useState<Category>('GROUP')
+  const [newSummary, setNewSummary] = useState('')
+  const [newMaxPlaces, setNewMaxPlaces] = useState('')
 
   const startEditing = (ct: ClassType) => {
     setEditingId(ct.id)
@@ -79,15 +121,20 @@ export function PricingManager({ initialClassTypes }: { initialClassTypes: Class
     setEditColor(ct.color)
     setEditMode(ct.deliveryMode === 'IN_PERSON' ? 'IN_PERSON' : 'ONLINE')
     setEditLocation(ct.location ?? '')
+    setEditName(ct.name)
+    setEditCategory(ct.category === 'PRIVATE' ? 'PRIVATE' : 'GROUP')
+    setEditSummary(ct.summary ?? '')
+    setEditMaxPlaces(ct.maxPlaces ? String(ct.maxPlaces) : '')
   }
 
   const handleSave = (id: string) => {
     setMessage(null)
     const location = editMode === 'IN_PERSON' ? editLocation.trim() || null : null
     startTransition(async () => {
-      const res = await updateClassType(id, { price: editPrice, duration: editDuration, color: editColor, deliveryMode: editMode, location })
+      const details = { name: editName.trim() || undefined, category: editCategory, summary: editSummary.trim() || null, maxPlaces: toPlaces(editMaxPlaces) }
+      const res = await updateClassType(id, { price: editPrice, duration: editDuration, color: editColor, deliveryMode: editMode, location, ...details })
       if (res.success) {
-        setClassTypes(prev => prev.map(ct => ct.id === id ? { ...ct, price: editPrice, duration: editDuration, color: editColor, deliveryMode: editMode, location } : ct))
+        setClassTypes(prev => prev.map(ct => ct.id === id ? { ...ct, price: editPrice, duration: editDuration, color: editColor, deliveryMode: editMode, location, ...details, name: details.name ?? ct.name } : ct))
         setEditingId(null)
         setMessage({ type: 'success', text: 'Class updated successfully!' })
       } else {
@@ -112,6 +159,7 @@ export function PricingManager({ initialClassTypes }: { initialClassTypes: Class
       const res = await addClassType({
         name: newName.trim(), price: newPrice, duration: newDuration, color: newColor,
         deliveryMode: newMode, location: newMode === 'IN_PERSON' ? newLocation : null,
+        category: newCategory, summary: newSummary.trim() || null, maxPlaces: toPlaces(newMaxPlaces),
       })
       if (res.success) {
         setMessage({ type: 'success', text: 'New class type added!' })
@@ -154,9 +202,9 @@ export function PricingManager({ initialClassTypes }: { initialClassTypes: Class
           <div>
             <h2 className="text-2xl font-heading flex items-center gap-3">
               <Palette className="w-6 h-6 text-primary" />
-              Class Types & Pricing
+              Classes & Pricing
             </h2>
-            <p className="text-muted-foreground text-sm mt-1">Set default prices and durations for each class type.</p>
+            <p className="text-muted-foreground text-sm mt-1">The classes you can pick from when adding to the calendar. Packages are linked to these classes, so renaming one keeps its packages working.</p>
           </div>
           <Button onClick={() => setShowAdd(!showAdd)} className="rounded-full">
             <Plus className="w-4 h-4 mr-2" /> Add Class Type
@@ -216,6 +264,9 @@ export function PricingManager({ initialClassTypes }: { initialClassTypes: Class
               <div className="md:col-span-2">
                 <FormatPicker mode={newMode} location={newLocation} onMode={setNewMode} onLocation={setNewLocation} />
               </div>
+              <div className="md:col-span-2">
+                <DetailsFields category={newCategory} summary={newSummary} maxPlaces={newMaxPlaces} onCategory={setNewCategory} onSummary={setNewSummary} onMaxPlaces={setNewMaxPlaces} />
+              </div>
             </div>
             <div className="flex gap-3 justify-end">
               <Button variant="outline" onClick={() => setShowAdd(false)} className="rounded-xl">Cancel</Button>
@@ -237,7 +288,7 @@ export function PricingManager({ initialClassTypes }: { initialClassTypes: Class
                   <div>
                     <div className="flex items-center gap-3 mb-2">
                       <span className="w-4 h-4 rounded-sm" style={{ backgroundColor: editColor }} />
-                      <span className="font-heading text-lg">{ct.name}</span>
+                      <input value={editName} onChange={e => setEditName(e.target.value)} className={`${field} font-heading`} />
                     </div>
                     <div className="flex items-center gap-1.5">
                       {PRESET_COLORS.map(c => (
@@ -279,6 +330,9 @@ export function PricingManager({ initialClassTypes }: { initialClassTypes: Class
                   <div className="md:col-span-4">
                     <FormatPicker mode={editMode} location={editLocation} onMode={setEditMode} onLocation={setEditLocation} />
                   </div>
+                  <div className="md:col-span-4">
+                    <DetailsFields category={editCategory} summary={editSummary} maxPlaces={editMaxPlaces} onCategory={setEditCategory} onSummary={setEditSummary} onMaxPlaces={setEditMaxPlaces} />
+                  </div>
                 </div>
               ) : (
                 // View mode
@@ -288,8 +342,10 @@ export function PricingManager({ initialClassTypes }: { initialClassTypes: Class
                     <div>
                       <h3 className="font-heading text-lg">{ct.name}</h3>
                       <p className="text-sm text-muted-foreground">
-                        {ct.duration} mins • £{ct.price.toFixed(2)} • {ct.deliveryMode === 'IN_PERSON' ? `In person${ct.location ? ` (${ct.location})` : ''}` : 'Online'}
+                        {ct.category === 'PRIVATE' ? 'Private' : 'Group'} • {ct.duration} mins • £{ct.price.toFixed(2)} • {ct.deliveryMode === 'IN_PERSON' ? `In person${ct.location ? ` (${ct.location})` : ''}` : 'Online'}
+                        {ct.maxPlaces ? ` • max ${ct.maxPlaces}` : ''}
                       </p>
+                      {ct.summary && <p className="text-xs text-muted-foreground/80 mt-1 max-w-xl">{ct.summary}</p>}
                     </div>
                   </div>
                   <div className="flex items-center gap-3">

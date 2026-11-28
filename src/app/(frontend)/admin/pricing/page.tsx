@@ -21,7 +21,7 @@ export default async function PricingPage() {
           <Link href="/admin" className="text-sm text-muted-foreground hover:text-foreground inline-flex items-center gap-2 mb-4 transition-colors">
             <ArrowLeft className="w-4 h-4" /> Back to Dashboard
           </Link>
-          <h1 className="text-4xl font-heading mb-2">Class Pricing</h1>
+          <h1 className="text-4xl font-heading mb-2">Classes & Pricing</h1>
           <p className="text-foreground/70 font-light">
             Manage class types and their default prices. Changes will apply to new events added to the calendar.
           </p>

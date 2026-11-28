@@ -15,6 +15,8 @@ type CalendarEvent = {
   price: number
   bookingsCount: number
   deliveryMode?: 'ONLINE' | 'IN_PERSON'
+  color?: string | null
+  maxPlaces?: number | null
 }
 
 const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
@@ -32,8 +34,8 @@ const CLASS_COLORS: Record<string, string> = {
   'Corporate Wellness': '#4682B4',
 }
 
-function getClassColor(title: string): string {
-  return CLASS_COLORS[title] || '#4A6FA5'
+function getClassColor(event: { title: string; color?: string | null }): string {
+  return event.color || CLASS_COLORS[event.title] || '#4A6FA5'
 }
 
 export function PublicCalendar() {
@@ -199,14 +201,15 @@ export function PublicCalendar() {
                   <div className="space-y-1">
                     {dayEvents.map((event, idx) => {
                       const eventPast = isClassPast(event.date, event.startTime, now)
-                      const color = eventPast ? '#9CA3AF' : getClassColor(event.title)
+                      const full = !eventPast && !!event.maxPlaces && event.bookingsCount >= event.maxPlaces
+                      const color = eventPast || full ? '#9CA3AF' : getClassColor(event)
                       return (
                         <button
                           key={`${event.id}-${idx}`}
-                          onClick={() => !eventPast && handleEventClick(event)}
-                          disabled={eventPast}
-                          title={eventPast ? 'This class has already taken place' : `Book ${event.title}`}
-                          className={`w-full text-left rounded-md px-1.5 py-1 transition-all ${eventPast ? 'cursor-not-allowed opacity-60' : 'hover:shadow-md hover:-translate-y-0.5 cursor-pointer'}`}
+                          onClick={() => !eventPast && !full && handleEventClick(event)}
+                          disabled={eventPast || full}
+                          title={eventPast ? 'This class has already taken place' : full ? 'This class is fully booked' : `Book ${event.title}`}
+                          className={`w-full text-left rounded-md px-1.5 py-1 transition-all ${eventPast || full ? 'cursor-not-allowed opacity-60' : 'hover:shadow-md hover:-translate-y-0.5 cursor-pointer'}`}
                           style={{
                             backgroundColor: color + '15',
                             borderLeft: `3px solid ${color}`,
@@ -224,6 +227,9 @@ export function PublicCalendar() {
                           {eventPast && (
                             <span className="block text-[9px] md:text-[10px] uppercase tracking-wide text-muted-foreground">Past</span>
                           )}
+                          {full && (
+                            <span className="block text-[9px] md:text-[10px] uppercase tracking-wide text-muted-foreground">Fully booked</span>
+                          )}
                         </button>
                       )
                     })}
@@ -235,7 +241,7 @@ export function PublicCalendar() {
 
           {/* Legend */}
           <div className="mt-6 flex items-center gap-4 flex-wrap justify-center px-4">
-            {Object.entries(CLASS_COLORS).map(([name, color]) => (
+            {Object.entries(Object.fromEntries(events.map(e => [e.title, getClassColor(e)]))).map(([name, color]) => (
               <span key={name} className="flex items-center gap-1.5 text-xs text-muted-foreground">
                 <span className="w-3 h-3 rounded-sm" style={{ backgroundColor: color }} />
                 {name}

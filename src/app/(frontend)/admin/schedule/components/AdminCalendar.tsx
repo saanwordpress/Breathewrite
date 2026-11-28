@@ -17,6 +17,9 @@ type CalendarEvent = {
   bookingsCount: number
   deliveryMode?: 'ONLINE' | 'IN_PERSON'
   location?: string | null
+  classTypeId?: string | null
+  color?: string | null
+  maxPlaces?: number | null
 }
 
 const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
@@ -35,10 +38,11 @@ const CLASS_COLORS: Record<string, string> = {
   'Corporate Wellness': '#4682B4',
 }
 
-function getClassColor(title: string, classTypes: ClassTypeInfo[]): string {
-  const ct = classTypes.find(c => c.name === title)
+function getClassColor(event: { title: string; color?: string | null }, classTypes: ClassTypeInfo[]): string {
+  if (event.color) return event.color
+  const ct = classTypes.find(c => c.name === event.title)
   if (ct) return ct.color
-  return CLASS_COLORS[title] || '#6A7382'
+  return CLASS_COLORS[event.title] || '#6A7382'
 }
 
 export function AdminCalendar({
@@ -115,12 +119,15 @@ export function AdminCalendar({
     eventsByDate[e.date].push(e)
   })
 
+  const activeTypes = classTypes.filter(ct => ct.isActive)
+  const selectedClass = classTypes.find(c => c.id === formTitle) ?? null
+
   const openAddModal = (dateStr: string) => {
     setEditingEvent(null)
     setSelectedDateStr(dateStr)
-    setFormTitle(classTypes.length > 0 ? classTypes[0].name : '')
+    const selectedCt = activeTypes[0]
+    setFormTitle(selectedCt ? selectedCt.id : '__custom__')
     setFormCustomTitle('')
-    const selectedCt = classTypes[0]
     setFormStartTime('10:00')
     setFormEndTime(selectedCt ? calculateEndTime('10:00', selectedCt.duration) : '11:00')
     setFormPrice(selectedCt?.price ?? 18)
@@ -133,9 +140,9 @@ export function AdminCalendar({
     setEditingEvent(event)
     setSelectedDateStr(event.date)
     // Check if it's a known class type
-    const knownCt = classTypes.find(c => c.name === event.title)
+    const knownCt = classTypes.find(c => c.id === event.classTypeId) ?? (event.classTypeId ? undefined : classTypes.find(c => c.name === event.title))
     if (knownCt) {
-      setFormTitle(knownCt.name)
+      setFormTitle(knownCt.id)
       setFormCustomTitle('')
     } else {
       setFormTitle('__custom__')
@@ -160,7 +167,7 @@ export function AdminCalendar({
   const handleTitleChange = (title: string) => {
     setFormTitle(title)
     if (title !== '__custom__') {
-      const ct = classTypes.find(c => c.name === title)
+      const ct = classTypes.find(c => c.id === title)
       if (ct) {
         setFormPrice(ct.price)
         setFormEndTime(calculateEndTime(formStartTime, ct.duration))
@@ -173,7 +180,7 @@ export function AdminCalendar({
   const handleStartTimeChange = (time: string) => {
     setFormStartTime(time)
     if (formTitle !== '__custom__') {
-      const ct = classTypes.find(c => c.name === formTitle)
+      const ct = classTypes.find(c => c.id === formTitle)
       if (ct) {
         setFormEndTime(calculateEndTime(time, ct.duration))
       }
@@ -181,7 +188,7 @@ export function AdminCalendar({
   }
 
   const handleSaveEvent = () => {
-    const title = formTitle === '__custom__' ? formCustomTitle.trim() : formTitle
+    const title = formTitle === '__custom__' ? formCustomTitle.trim() : selectedClass?.name ?? ''
     if (!title) return
 
     setMessage(null)
@@ -195,6 +202,7 @@ export function AdminCalendar({
         price: formPrice,
         deliveryMode: formMode,
         location: formMode === 'IN_PERSON' ? formLocation : null,
+        classTypeId: formTitle === '__custom__' ? null : selectedClass?.id ?? null,
       })
 
       if (res.success) {
@@ -334,7 +342,8 @@ export function AdminCalendar({
                   {!isPast && (
                     <button
                       onClick={() => openAddModal(dateStr)}
-                      className="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-primary/20"
+                      title="Add a class on this day"
+                      className="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center opacity-40 group-hover:opacity-100 transition-opacity hover:bg-primary/20"
                     >
                       <Plus className="w-3.5 h-3.5" />
                     </button>
@@ -348,7 +357,7 @@ export function AdminCalendar({
                       key={event.id}
                       onClick={() => openEditModal(event)}
                       className="w-full text-left rounded-md px-1.5 py-0.5 text-[10px] leading-tight transition-all hover:shadow-sm truncate block"
-                      style={{ backgroundColor: getClassColor(event.title, classTypes) + '20', color: getClassColor(event.title, classTypes), borderLeft: `3px solid ${getClassColor(event.title, classTypes)}` }}
+                      style={{ backgroundColor: getClassColor(event, classTypes) + '20', color: getClassColor(event, classTypes), borderLeft: `3px solid ${getClassColor(event, classTypes)}` }}
                     >
                       <span className="font-semibold">{event.startTime}–{event.endTime}</span>
                       <br />
@@ -358,6 +367,9 @@ export function AdminCalendar({
                       )}
                       {!event.isPublished && (
                         <span className="ml-1 text-amber-600">●</span>
+                      )}
+                      {!!event.maxPlaces && (
+                        <span className="block text-[9px] opacity-80">{event.bookingsCount}/{event.maxPlaces} booked</span>
                       )}
                     </button>
                   ))}
@@ -372,7 +384,7 @@ export function AdminCalendar({
           <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <span className="text-amber-500">●</span> Unpublished
           </span>
-          {classTypes.filter(ct => ct.isActive).map((ct, idx) => (
+          {activeTypes.map((ct, idx) => (
             <span key={`${ct.id}-${ct.name}-${idx}`} className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <span className="w-3 h-3 rounded-sm" style={{ backgroundColor: ct.color }} />
               {ct.name}
@@ -395,17 +407,32 @@ export function AdminCalendar({
             <div className="space-y-5">
               {/* Class Type */}
               <div className="space-y-1.5">
-                <label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Class Type</label>
+                <label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Class</label>
                 <select
                   value={formTitle}
                   onChange={(e) => handleTitleChange(e.target.value)}
                   className="w-full bg-white border border-border rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary appearance-none"
                 >
-                  {classTypes.filter(ct => ct.isActive).map((ct, idx) => (
-                    <option key={`${ct.id}-${ct.name}-${idx}`} value={ct.name}>{ct.name}</option>
-                  ))}
-                  <option value="__custom__">✏️ Custom Class Name</option>
+                  {([['GROUP', 'Group classes'], ['PRIVATE', 'Private sessions']] as const).map(([cat, label]) => {
+                    const list = activeTypes.filter(ct => (ct.category ?? 'GROUP') === cat)
+                    return list.length ? (
+                      <optgroup key={cat} label={label}>
+                        {list.map(ct => <option key={ct.id} value={ct.id}>{ct.name} ({ct.duration} min, £{ct.price})</option>)}
+                      </optgroup>
+                    ) : null
+                  })}
+                  {editingEvent && selectedClass && !selectedClass.isActive && (
+                    <option value={selectedClass.id}>{selectedClass.name} (hidden)</option>
+                  )}
+                  <option value="__custom__">✏️ Custom one-off class (not covered by packages)</option>
                 </select>
+                {selectedClass && (
+                  <p className="text-xs text-muted-foreground">
+                    {selectedClass.category === 'PRIVATE' ? 'Private session' : 'Group class'}
+                    {selectedClass.maxPlaces ? ` · ${selectedClass.maxPlaces} ${selectedClass.maxPlaces === 1 ? 'booking' : 'places'} max` : ''}
+                    {selectedClass.summary ? ` · ${selectedClass.summary}` : ''}
+                  </p>
+                )}
               </div>
 
               {/* Custom class name */}
@@ -489,7 +516,7 @@ export function AdminCalendar({
                   step="0.01"
                   className="w-full bg-white border border-border rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 />
-                <p className="text-xs text-muted-foreground">Default prices can be changed from the Pricing tab.</p>
+                <p className="text-xs text-muted-foreground">Prefilled from the class list. You can change it for this date only; default prices are on the Classes & Pricing page.</p>
               </div>
             </div>
 

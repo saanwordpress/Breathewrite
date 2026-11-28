@@ -14,7 +14,7 @@ export async function getClassTypes() {
   if (prisma) {
     try {
       let classTypes = await prisma.classType.findMany({
-        orderBy: { name: 'asc' },
+        orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
       })
 
       if (classTypes.length > 0) {
@@ -27,6 +27,11 @@ export async function getClassTypes() {
           isActive: ct.isActive,
           deliveryMode: ct.deliveryMode === 'IN_PERSON' ? 'IN_PERSON' as const : 'ONLINE' as const,
           location: ct.location,
+          slug: ct.slug,
+          category: ct.category === 'PRIVATE' ? 'PRIVATE' as const : 'GROUP' as const,
+          summary: ct.summary,
+          idealFor: ct.idealFor,
+          maxPlaces: ct.maxPlaces,
         }))
       }
     } catch (error) {
@@ -40,6 +45,17 @@ export async function getClassTypes() {
 
 type FormatInput = { deliveryMode?: 'ONLINE' | 'IN_PERSON'; location?: string | null }
 
+type DetailsInput = { category?: 'GROUP' | 'PRIVATE'; summary?: string | null; maxPlaces?: number | null; name?: string }
+
+function normalizeDetails(input: DetailsInput) {
+  const out: { category?: string; summary?: string | null; maxPlaces?: number | null; name?: string } = {}
+  if (input.category !== undefined) out.category = input.category === 'PRIVATE' ? 'PRIVATE' : 'GROUP'
+  if (input.summary !== undefined) out.summary = String(input.summary ?? '').trim().slice(0, 600) || null
+  if (input.maxPlaces !== undefined) out.maxPlaces = input.maxPlaces && input.maxPlaces > 0 ? Math.floor(input.maxPlaces) : null
+  if (input.name !== undefined && String(input.name).trim()) out.name = String(input.name).trim().slice(0, 120)
+  return out
+}
+
 function normalizeFormat(input: FormatInput): FormatInput {
   if (input.deliveryMode === undefined) return {}
   const inPerson = input.deliveryMode === 'IN_PERSON'
@@ -52,15 +68,15 @@ function normalizeFormat(input: FormatInput): FormatInput {
 // Update a class type's price, duration, color or default format
 export async function updateClassType(
   id: string,
-  input: { price?: number; duration?: number; color?: string; isActive?: boolean } & FormatInput
+  input: { price?: number; duration?: number; color?: string; isActive?: boolean } & FormatInput & DetailsInput
 ): Promise<{ success: boolean; error?: string }> {
   const session = await auth()
   // @ts-ignore
   if (!session?.user || session.user.role !== 'ADMIN') {
     throw new Error('Unauthorized')
   }
-  const { deliveryMode: _m, location: _l, ...rest } = input
-  const data = { ...rest, ...normalizeFormat(input) }
+  const { deliveryMode: _m, location: _l, category: _c, summary: _s, maxPlaces: _p, name: _n, ...rest } = input
+  const data = { ...rest, ...normalizeFormat(input), ...normalizeDetails(input) }
 
   if (prisma) {
     try {
@@ -100,7 +116,7 @@ export async function updateClassType(
 
 // Add a new custom class type
 export async function addClassType(
-  input: { name: string; price: number; duration: number; color: string } & FormatInput
+  input: { name: string; price: number; duration: number; color: string } & FormatInput & DetailsInput
 ): Promise<{ success: boolean; error?: string }> {
   const session = await auth()
   // @ts-ignore
@@ -120,6 +136,8 @@ export async function addClassType(
           isActive: true,
           deliveryMode: data.deliveryMode,
           location: data.location,
+          ...normalizeDetails({ category: input.category ?? 'GROUP', summary: input.summary, maxPlaces: input.maxPlaces }),
+          sortOrder: 100,
         },
       })
 

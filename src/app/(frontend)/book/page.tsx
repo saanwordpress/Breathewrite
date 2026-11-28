@@ -5,6 +5,7 @@ import { auth } from '@/auth'
 import { getAccount } from '@/lib/store'
 import { findUserBookingForEvent, getMembership } from '@/lib/bookings'
 import { discounted, privateDiscount, resolveCoverage } from '@/lib/package-store'
+import { classInfoOf } from '@/lib/packages'
 import { BookingWizard } from './BookingWizard'
 
 export const dynamic = 'force-dynamic'
@@ -25,6 +26,8 @@ export default async function BookPage({
     ? {
         id: found.id, title: found.title, date: found.date, startTime: found.startTime, endTime: found.endTime, price: found.price,
         inPerson: found.deliveryMode === 'IN_PERSON', location: found.location ?? null,
+        summary: ('summary' in found ? found.summary : null) ?? null,
+        full: 'maxPlaces' in found && !!found.maxPlaces && found.bookingsCount >= found.maxPlaces,
       }
     : null
 
@@ -35,7 +38,7 @@ export default async function BookPage({
   const alreadyBooked = !!(account && event && (await findUserBookingForEvent(account.id, event.id)))
   const returnTo = eventId ? `/book?eventId=${eventId}` : '/book?membership=true'
 
-  const cls = event ? { title: event.title, startTime: event.startTime, endTime: event.endTime, deliveryMode: event.inPerson ? 'IN_PERSON' : 'ONLINE' } : null
+  const cls = found && event ? classInfoOf(found) : null
   const classStart = event ? ukDateTimeToUtc(event.date, event.startTime) : null
   const coverage = account && cls && classStart ? await resolveCoverage(account.id, membership, cls, classStart) : null
   const discount = cls && classStart ? await privateDiscount(account?.id ?? null, membership, cls, classStart) : 0

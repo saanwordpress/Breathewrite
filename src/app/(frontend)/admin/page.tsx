@@ -46,7 +46,7 @@ export default async function AdminDashboardPage({
               <Link href="/admin/settings">Settings</Link>
             </Button>
             <Button asChild variant="outline" className="rounded-full border-border">
-              <Link href="/admin/pricing">Manage Pricing</Link>
+              <Link href="/admin/pricing">Manage Classes</Link>
             </Button>
             <Button asChild className="rounded-full">
               <Link href="/admin/schedule">Manage Schedule</Link>
@@ -133,7 +133,7 @@ export default async function AdminDashboardPage({
                </Link>
                <Link href="/admin/pricing" className="flex items-center gap-4 p-4 rounded-2xl hover:bg-muted/50 transition-colors">
                  <Tag className="w-5 h-5 text-muted-foreground" />
-                 <span>Class Pricing</span>
+                 <span>Classes &amp; Pricing</span>
                </Link>
                <Link href="/admin/settings" className="flex items-center gap-4 p-4 rounded-2xl hover:bg-muted/50 transition-colors">
                  <Settings className="w-5 h-5 text-muted-foreground" />

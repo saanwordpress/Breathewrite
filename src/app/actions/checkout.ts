@@ -16,7 +16,7 @@ import {
 import { getAccount, getMember, updateMember, upsertCustomer } from "@/lib/store"
 import { auth } from "@/auth"
 import { MEMBERSHIP_PRICE_GBP } from "@/lib/membership"
-import { isOnlineGroupClass } from "@/lib/packages"
+import { classInfoOf, isOnlineGroupClass } from "@/lib/packages"
 import { discounted, privateDiscount, resolveCoverage } from "@/lib/package-store"
 import { isClassPast, ukDateTimeToUtc, formatLongDate, formatTime12h } from "@/lib/time"
 
@@ -55,17 +55,22 @@ export async function createCheckoutSession(
     if (!event || !event.isPublished) return { error: 'This class is no longer available.' }
     if (isClassPast(event.date, event.startTime)) return { error: 'This class has already started and can no longer be booked.' }
   }
+  const isFull = (e: NonNullable<typeof event>) => {
+    const max = 'maxPlaces' in e ? e.maxPlaces : null
+    return !!max && e.bookingsCount >= max
+  }
 
   const userId = account?.id ?? (await upsertCustomer(customerEmail, customerName))
 
   if (event) {
     const existing = await findUserBookingForEvent(userId, event.id)
     if (existing) redirect(`/book/confirmed?b=${existing.id}&existing=1`)
+    if (isFull(event)) return { error: 'Sorry, this class is fully booked. Please choose another time on the calendar.' }
   }
 
   const membership = account ? await getMembership(userId) : { active: false, expiresAt: null }
 
-  const cls = event ? { title: event.title, startTime: event.startTime, endTime: event.endTime, deliveryMode: event.deliveryMode } : null
+  const cls = event ? classInfoOf(event) : null
   const classStart = event ? ukDateTimeToUtc(event.date, event.startTime) : null
 
   // The membership covers online group classes only, so it can't be bought "with" any other class.

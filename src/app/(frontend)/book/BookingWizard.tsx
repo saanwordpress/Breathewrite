@@ -17,6 +17,8 @@ type BookingEvent = {
   price: number
   inPerson: boolean
   location: string | null
+  summary?: string | null
+  full?: boolean
 }
 
 type Props = {
@@ -75,6 +77,9 @@ export function BookingWizard({
   if (event && isPast) {
     return <Notice title="This class has already taken place" body="Past classes can't be booked. Take a look at the upcoming dates instead." href="/calendar" cta="See Upcoming Classes" />
   }
+  if (event && event.full && !alreadyBooked) {
+    return <Notice title="This class is fully booked" body="All places for this class have been taken. Please choose another time on the calendar." href="/calendar" cta="Back to Calendar" />
+  }
   if (event && alreadyBooked) {
     return <Notice title="You're already booked" body="Your joining link is in your confirmation email and on your account page." href="/dashboard" cta="My Account" />
   }
@@ -111,6 +116,7 @@ export function BookingWizard({
         <div className="bg-muted/30 p-6 rounded-2xl space-y-4">
           <h3 className="font-medium text-lg">Booking Summary</h3>
           <Row label="Class" value={event.title} />
+          {event.summary && <p className="text-sm font-light text-foreground/70">{event.summary}</p>}
           <Row label="Date" value={formatLongDate(event.date)} />
           <Row label="Time (UK)" value={`${formatTime12h(event.startTime)} – ${formatTime12h(event.endTime)}`} />
           <Row label="Duration" value={`${minutesBetween(event.startTime, event.endTime)} minutes`} />
