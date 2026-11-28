@@ -4,6 +4,8 @@ import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 import { getClassTypes } from "@/app/actions/class-types"
 import { PricingManager } from "./components/PricingManager"
+import { SetupClassList } from "./components/SetupClassList"
+import { classListReady } from "@/lib/class-setup"
 
 export default async function PricingPage() {
   const session = await auth()
@@ -12,7 +14,7 @@ export default async function PricingPage() {
     redirect('/')
   }
 
-  const classTypes = await getClassTypes()
+  const [classTypes, ready] = await Promise.all([getClassTypes(), classListReady()])
 
   return (
     <div className="flex flex-col w-full bg-background min-h-screen pt-24 pb-24">
@@ -23,10 +25,11 @@ export default async function PricingPage() {
           </Link>
           <h1 className="text-4xl font-heading mb-2">Classes & Pricing</h1>
           <p className="text-foreground/70 font-light">
-            Manage class types and their default prices. Changes will apply to new events added to the calendar.
+            The classes you pick from when adding to the calendar. Price changes apply to classes added afterwards.
           </p>
         </div>
 
+        {!ready && <SetupClassList />}
         <PricingManager initialClassTypes={classTypes} />
       </div>
     </div>

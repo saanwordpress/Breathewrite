@@ -3,6 +3,7 @@
 import { auth } from "@/auth"
 import { revalidatePath } from "next/cache"
 import { prisma } from "@/lib/prisma"
+import { setupClassList } from "@/lib/class-setup"
 import {
   jsonGetClassTypes,
   jsonUpsertClassType,
@@ -188,4 +189,21 @@ export async function deleteClassType(id: string): Promise<{ success: boolean; e
   revalidatePath('/admin/pricing')
   revalidatePath('/admin/schedule')
   return { success: true }
+}
+
+// One-time: load the classes from the offerings document (admin only).
+export async function runClassListSetup(): Promise<{ success: boolean; error?: string; notLinked?: string[] }> {
+  const session = await auth()
+  // @ts-ignore
+  if (!session?.user || session.user.role !== 'ADMIN') throw new Error('Unauthorized')
+  try {
+    const r = await setupClassList()
+    revalidatePath('/admin/pricing')
+    revalidatePath('/admin/schedule')
+    revalidatePath('/calendar')
+    return { success: true, notLinked: r.eventsNotLinked }
+  } catch (error) {
+    console.error('[CLASSES] Setup failed:', error)
+    return { success: false, error: 'Setup failed. Please try again or contact support.' }
+  }
 }
