@@ -19,6 +19,8 @@ export async function getClassTypes() {
       })
 
       if (classTypes.length > 0) {
+        // Classes from the offerings list (with a slug) first, in their set order; anything added by hand after.
+        classTypes = [...classTypes.filter(ct => ct.slug), ...classTypes.filter(ct => !ct.slug)]
         return classTypes.map(ct => ({
           id: ct.id,
           name: ct.name,
