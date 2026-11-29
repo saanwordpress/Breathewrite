@@ -104,7 +104,7 @@ export async function sendPackageEmails({ customerEmail, customerName, pkg, vali
 }) {
   const adminEmail = primaryAdminEmail()
   const what = pkg.credits === null ? 'unlimited online group classes' : `${pkg.credits} sessions`
-  const site = process.env.NEXT_PUBLIC_APP_URL || 'https://breathewrite-2n6s.vercel.app'
+  const site = process.env.NEXT_PUBLIC_APP_URL || 'https://book.breathewrite.co.uk'
   if (!resend) {
     console.warn(`[EMAIL DEV] Package ${pkg.name} for ${customerEmail}, valid until ${validUntil}`)
     return
