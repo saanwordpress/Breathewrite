@@ -2,7 +2,7 @@
 // Packages point at classes in the admin class list by slug (see src/lib/class-types.ts), not by title.
 
 export type PackageDef = {
-  slug: string
+  slug: string // stored on purchases: never rename
   name: string
   summary: string
   price: number
@@ -11,17 +11,26 @@ export type PackageDef = {
   classSlugs?: string[] // which classes the credits can be used for
   privateDiscount?: number // e.g. 0.2 = 20% off private sessions while valid
   note?: string
+  isGift?: boolean // private-session gifts: sessions are arranged with Rosalind by email
 }
 
+const CONTRA = 'Contraindications apply'
+
 export const PACKAGES: PackageDef[] = [
-  { slug: 'origen', name: 'Origen', summary: '3 x 60 minute group Breathe & Flow sessions', price: 40, validMonths: 3, credits: 3, classSlugs: ['breathe-flow'] },
-  { slug: 'chrysalis', name: 'Chrysalis', summary: '3 x 120 minute group Neurodynamic sessions', price: 65, validMonths: 3, credits: 3, classSlugs: ['neurodynamic'], note: 'Contraindications apply' },
-  { slug: 'quill', name: 'Quill', summary: '3 x group Breathe & Write sessions', price: 65, validMonths: 3, credits: 3, classSlugs: ['breathe-write'] },
-  { slug: 'revive', name: 'Revive', summary: '5 x group 60 minute Breathe & Flow sessions', price: 65, validMonths: 3, credits: 5, classSlugs: ['breathe-flow'] },
-  { slug: 'imago', name: 'Imago', summary: '5 x group 120 minute Neurodynamic sessions', price: 115, validMonths: 3, credits: 5, classSlugs: ['neurodynamic'], note: 'Contraindications apply' },
-  { slug: 'tribe', name: 'Tribe', summary: 'Unlimited group online sessions & 20% off private sessions', price: 85, validMonths: 1, credits: null, privateDiscount: 0.2 },
-  { slug: 'tribe-gold', name: 'Tribe Gold', summary: 'Unlimited group online sessions & 20% off private sessions', price: 230, validMonths: 3, credits: null, privateDiscount: 0.2 },
-  { slug: 'the-ceo', name: 'The CEO', summary: '5 x private 20 minute Breathe & Go sessions', price: 150, validMonths: 3, credits: 5, classSlugs: ['private-ceo'] },
+  // Breathwork passes (group sessions)
+  { slug: 'origen', name: 'Origen', summary: '3 x 60 min Breathe & Flow', price: 40, validMonths: 3, credits: 3, classSlugs: ['breathe-flow'] },
+  { slug: 'chrysalis', name: 'Chrysalis', summary: '3 x 120 min Neurodynamic', price: 65, validMonths: 3, credits: 3, classSlugs: ['neurodynamic'], note: CONTRA },
+  { slug: 'quill', name: 'Scribe', summary: '2 x 120 min Breathe & Write', price: 65, validMonths: 3, credits: 2, classSlugs: ['breathe-write'] },
+  { slug: 'revive', name: 'Rise', summary: '3 x 60 min Breathe & Flow', price: 65, validMonths: 3, credits: 3, classSlugs: ['breathe-flow'] },
+  { slug: 'imago', name: 'Imago', summary: '3 x 120 min Neurodynamic', price: 115, validMonths: 3, credits: 3, classSlugs: ['neurodynamic'], note: CONTRA },
+  // Unlimited passes
+  { slug: 'tribe', name: 'Tribe', summary: 'Unlimited group online sessions & 20% off private sessions', price: 85, validMonths: 1, credits: null, privateDiscount: 0.2, note: CONTRA },
+  { slug: 'tribe-gold', name: 'Tribe Gold', summary: 'Unlimited group online sessions & 20% off private sessions', price: 230, validMonths: 3, credits: null, privateDiscount: 0.2, note: CONTRA },
+  // Gifts (private sessions)
+  { slug: 'gift-breathe-scribe', name: 'Breathe & Scribe Gift', summary: '3 x Private Breathe & Scribe Sessions', price: 300, validMonths: 3, credits: 3, classSlugs: ['private-breathe-scribe'], isGift: true },
+  { slug: 'gift-breathe-flow', name: 'Breathe & Flow Gift', summary: '3 x Private Breathe & Flow Sessions', price: 180, validMonths: 3, credits: 3, classSlugs: ['private-breathe-flow'], isGift: true },
+  { slug: 'gift-neurodynamic', name: 'Neurodynamic Gift', summary: '3 x Private Neurodynamic Breathwork Sessions', price: 300, validMonths: 3, credits: 3, classSlugs: ['private-neurodynamic'], note: CONTRA, isGift: true },
+  { slug: 'the-ceo', name: 'The CEO', summary: '5 x Private 20 min Breathe & Go Sessions', price: 150, validMonths: 3, credits: 5, classSlugs: ['private-ceo'], isGift: true },
 ]
 
 export function getPackage(slug: string): PackageDef | undefined {

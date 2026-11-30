@@ -119,9 +119,11 @@ export async function sendPackageEmails({ customerEmail, customerName, pkg, vali
 <h2 style="font-weight:normal">Thank you, ${esc(customerName)}</h2>
 <p>Your <strong>${esc(pkg.name)}</strong> package is active: ${esc(pkg.summary)}.</p>
 <p>You have <strong>${what}</strong> to use on or before <strong>${esc(validUntil)}</strong>.</p>
-<p>To book, log in and choose a class on the calendar. Your package is applied automatically, so there is nothing to pay.</p>
+${pkg.isGift
+  ? `<p>To arrange your private sessions, simply email Rosalind at <a href="mailto:rosalind@breathewrite.co.uk">rosalind@breathewrite.co.uk</a> and she will find times that suit you.</p>`
+  : `<p>To book, log in and choose a class on the calendar. Your pass is applied automatically, so there is nothing to pay.</p>`}
 ${pkg.note ? `<p><em>${esc(pkg.note)}.</em></p>` : ''}
-<p><a href="${site}/calendar" style="background:#4A6FA5;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none">Book a class</a></p>
+${pkg.isGift ? '' : `<p><a href="${site}/calendar" style="background:#4A6FA5;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none">Book a session</a></p>`}
 <p style="color:#777;font-size:13px">Breathe Write</p></div>`,
     }),
     resend.emails.send({
@@ -135,4 +137,21 @@ ${pkg.note ? `<p><em>${esc(pkg.note)}.</em></p>` : ''}
     if (r.status === 'rejected') console.error('[EMAIL] Package email failed:', r.reason)
     else if (r.value.error) console.error('[EMAIL] Package email failed:', r.value.error)
   })
+}
+
+// Newsletter sign-ups from the booking site footer go to the admin inbox.
+export async function sendNewsletterSignup(email: string) {
+  if (!resend) {
+    console.warn(`[EMAIL DEV] Newsletter sign-up: ${email}`)
+    return true
+  }
+  const r = await resend.emails.send({
+    from: senderAddress(),
+    to: [primaryAdminEmail()],
+    replyTo: email,
+    subject: `Newsletter sign-up: ${email}`,
+    text: `${email} joined the newsletter from the booking site (book.breathewrite.co.uk). Please add them to your mailing list.`,
+  })
+  if (r.error) console.error('[EMAIL] Newsletter email failed:', r.error)
+  return !r.error
 }

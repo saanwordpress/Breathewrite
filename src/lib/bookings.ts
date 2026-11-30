@@ -317,38 +317,22 @@ export async function getMembershipBilling(userId: string): Promise<MembershipBi
   }
 }
 
-// One month's notice: the next monthly payment is still taken, then the subscription stops by itself
-// and the membership runs to the end of that last paid month.
+// Cancel anytime: no further payments are taken, and the member keeps full access (and discounts)
+// until the end of the period they have already paid for (membershipExpiresAt).
 export async function cancelMembership(userId: string): Promise<boolean> {
   const member = await getMember(userId)
   if (!member?.paymentCustomerId || !member.subscriptionId) return false
-  const { paymentCustomerId: customerId, subscriptionId } = member
-  let stoppedNow = false
   try {
-    const sub = await getSubscription(customerId, subscriptionId)
-    if (sub.status === 'active' || sub.status === 'pending') {
-      if (sub.times == null) {
-        const charged = await countSubscriptionPayments(customerId, subscriptionId)
-        await updateSubscription(customerId, subscriptionId, { times: charged + 1 })
-      }
-    }
+    await cancelSubscription(member.paymentCustomerId, member.subscriptionId)
   } catch (err) {
-    console.error('[MOLLIE] Cancel (notice) failed:', err)
-    // Fall back to stopping payments straight away rather than leaving the member unable to cancel.
-    try {
-      await cancelSubscription(customerId, subscriptionId)
-      stoppedNow = true
-    } catch (err2) {
-      if (!/\((404|410|422)\)/.test((err2 as Error).message)) {
-        console.error('[MOLLIE] Cancel subscription failed:', err2)
-        return false
-      }
+    // Already cancelled or finished at Mollie: nothing more to stop.
+    if (!/\((404|410|422)\)/.test((err as Error).message)) {
+      console.error('[MOLLIE] Cancel subscription failed:', err)
+      return false
     }
   }
   await addAdminNotification(
-    stoppedNow
-      ? `Membership cancelled: member ${userId}. Payments stopped immediately (notice period could not be set); access runs to the end of the paid month.`
-      : `Membership cancelled: member ${userId} gave one month's notice. One final monthly payment will be taken.`
+    `Membership cancelled: member ${userId}. No further payments; access continues until ${member.membershipExpiresAt?.slice(0, 10) ?? 'the end of the paid month'}.`
   )
   return true
 }

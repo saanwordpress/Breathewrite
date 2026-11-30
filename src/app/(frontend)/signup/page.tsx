@@ -17,8 +17,9 @@ export default async function SignupPage({
           <div className="text-center">
             <h1 className="text-3xl font-heading mb-2">Create Your Account</h1>
             <p className="text-foreground/70 font-light text-sm">
-              An account is needed for membership, so you can book online classes free and get your member discounts while it&rsquo;s active.
+              Create your account to manage your membership, book your included online group sessions and enjoy your exclusive member discounts.
             </p>
+            <p className="text-foreground text-sm mt-2">No minimum commitment. Cancel anytime.</p>
           </div>
 
           <SignupForm callbackUrl={callbackUrl} />

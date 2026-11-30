@@ -4,12 +4,12 @@ export const dynamic = 'force-dynamic'
 
 export default async function CalendarPage() {
   return (
-    <div className="flex flex-col w-full bg-[#F9F8F6] pt-12 pb-24 min-h-screen">
+    <div className="flex flex-col w-full bg-background pt-4 pb-24 min-h-screen">
       <section className="py-16 md:py-24 text-center">
         <div className="container mx-auto px-6 md:px-12 max-w-4xl">
-          <h1 className="text-5xl md:text-7xl font-heading mb-6 text-primary">Session Calendar</h1>
-          <p className="text-xl font-light text-muted-foreground max-w-2xl mx-auto">
-            Browse upcoming classes and find the perfect time to reconnect. Click any class to book your spot.
+          <h1 className="text-5xl md:text-6xl font-heading mb-6 text-primary">The Breathe Write Calendar</h1>
+          <p className="text-lg font-light text-primary/85 max-w-2xl mx-auto">
+            Explore all our upcoming online group sessions and in-person group events. Select a session to book.
           </p>
         </div>
       </section>

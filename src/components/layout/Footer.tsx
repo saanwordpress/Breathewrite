@@ -1,111 +1,145 @@
 'use client'
 
+import { useState, useTransition } from 'react'
 import Link from 'next/link'
-import { Camera, Mail, ArrowRight } from 'lucide-react'
-import { Input } from '../ui/input'
-import { Button } from '../ui/button'
+import Image from 'next/image'
+import { subscribeNewsletter } from '@/app/actions/newsletter'
+
+// Matches the WordPress site footer: light newsletter band, then the grey footer with the portrait logo.
+const CONTACT_EMAIL = 'rosalind@breathewrite.co.uk'
+const WP = 'https://breathewrite.co.uk'
+
+function InstagramIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+    </svg>
+  )
+}
+
+function FacebookIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="w-5 h-5" fill="currentColor" aria-hidden="true">
+      <path d="M12 2a10 10 0 0 0-1.56 19.88v-7H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.78-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.88h-2.34v7A10 10 0 0 0 12 2Z" />
+    </svg>
+  )
+}
+
+function NewsletterForm() {
+  const [email, setEmail] = useState('')
+  const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null)
+  const [pending, start] = useTransition()
+  return (
+    <form
+      className="w-full max-w-2xl mx-auto"
+      onSubmit={e => {
+        e.preventDefault()
+        start(async () => {
+          const r = await subscribeNewsletter(email)
+          setResult(r)
+          if (r.ok) setEmail('')
+        })
+      }}
+    >
+      <div className="flex flex-col sm:flex-row gap-4">
+        <input
+          type="email"
+          required
+          value={email}
+          onChange={e => setEmail(e.target.value)}
+          placeholder="Your email"
+          aria-label="Your email"
+          className="flex-1 h-14 rounded-lg border border-border bg-white px-5 text-base font-light focus:outline-none focus:ring-2 focus:ring-accent"
+        />
+        <button
+          type="submit"
+          disabled={pending}
+          className="h-14 rounded-lg bg-accent px-10 text-base text-primary transition-colors hover:bg-accent/85 shadow-[0_4px_14px_rgba(235,203,186,0.45)] disabled:opacity-60"
+        >
+          {pending ? 'Subscribing…' : 'Subscribe now'}
+        </button>
+      </div>
+      {result && (
+        <p className={`mt-3 text-sm font-light ${result.ok ? 'text-[#5B8260]' : 'text-destructive'}`}>{result.message}</p>
+      )}
+    </form>
+  )
+}
 
 export function Footer() {
   return (
-    <footer className="bg-primary text-primary-foreground relative overflow-hidden">
-      {/* Background ambient light effect for a premium feel */}
-      <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-accent/5 rounded-full blur-[120px] -translate-y-1/2 translate-x-1/3 pointer-events-none" />
-
-      {/* Newsletter Section */}
-      <div className="relative border-b border-primary-foreground/10 z-10">
-        <div className="container mx-auto px-6 md:px-12 py-24 md:py-32 flex flex-col lg:flex-row lg:items-center justify-between gap-16">
-          <div className="max-w-2xl group cursor-default">
-            <h2 className="text-4xl md:text-5xl lg:text-6xl font-heading font-semibold tracking-wide mb-6">
-              Be the first to hear
-            </h2>
-            <p className="text-xl md:text-2xl font-light text-primary-foreground/80 leading-relaxed mb-8 flex items-center flex-wrap gap-2">
-              Join our newsletter to be the first to hear about workshops, special events and new offerings
-              <ArrowRight className="w-6 h-6 inline-block group-hover:translate-x-2 transition-transform duration-300 text-accent" />
-            </p>
-            <p className="text-base text-primary-foreground/50 font-light max-w-lg leading-relaxed">
-              For all enquiries or to book a free 15 minute discovery call, please email Rosalind at <a href="mailto:info@breathewrite.co.uk" className="text-accent hover:text-accent/80 transition-colors border-b border-accent/30 hover:border-accent">info@breathewrite.co.uk</a>
-            </p>
-          </div>
-
-          <div className="w-full lg:w-auto lg:min-w-[450px]">
-            <form className="flex flex-col sm:flex-row gap-4" onSubmit={(e) => e.preventDefault()}>
-              <div className="relative flex-grow group">
-                <Input 
-                  type="email" 
-                  placeholder="Email address..." 
-                  className="w-full h-14 bg-primary-foreground/5 border-primary-foreground/20 text-primary-foreground placeholder:text-primary-foreground/40 rounded-full px-6 focus-visible:ring-accent focus-visible:border-accent text-lg transition-all group-hover:bg-primary-foreground/10"
-                  required
-                />
-              </div>
-              <Button type="submit" className="h-14 rounded-full px-8 bg-accent text-primary font-medium hover:bg-accent/90 text-lg transition-all shadow-lg shadow-accent/10 hover:shadow-accent/25 hover:-translate-y-0.5">
-                Subscribe
-              </Button>
-            </form>
-            <p className="text-sm text-primary-foreground/40 mt-4 font-light text-center sm:text-left">
-              Join our growing community. Unsubscribe at any time.
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Main Footer Links */}
-      <div className="relative container mx-auto px-6 md:px-12 py-20 grid grid-cols-1 md:grid-cols-4 gap-12 z-10">
-        {/* Brand */}
-        <div className="md:col-span-2 space-y-6">
-          <Link href="/calendar" className="font-heading text-3xl font-semibold tracking-wide block hover:opacity-80 transition-opacity">
-            Breathe Write
-          </Link>
-          <p className="text-primary-foreground/70 max-w-sm text-lg font-light leading-relaxed">
-            Take A Breath. Reconnect with your intuition, creativity and inner calm through breathwork.
+    <footer>
+      {/* Newsletter band (light, as on the WordPress site) */}
+      <section className="bg-background border-t border-border/60">
+        <div className="container mx-auto px-6 md:px-12 py-20 md:py-24 text-center max-w-4xl">
+          <h2 className="text-4xl md:text-5xl text-primary mb-6">Be the first to hear</h2>
+          <p className="text-base md:text-lg font-light text-primary/85 mb-3">
+            Join our newsletter to be the first to hear about workshops, special events and new offerings
           </p>
-          <div className="flex items-center gap-4 pt-4">
-            <a href="https://instagram.com" target="_blank" rel="noreferrer" className="p-3 bg-primary-foreground/5 rounded-full hover:bg-accent hover:text-primary transition-all duration-300 group">
-              <Camera className="w-5 h-5 group-hover:scale-110 transition-transform" />
-            </a>
-            <a href="mailto:info@breathewrite.co.uk" className="p-3 bg-primary-foreground/5 rounded-full hover:bg-accent hover:text-primary transition-all duration-300 group">
-              <Mail className="w-5 h-5 group-hover:scale-110 transition-transform" />
-            </a>
+          <p className="text-base md:text-lg font-light text-primary/85 mb-10">
+            For all enquiries or to book a free 15 minute discovery call, please email Rosalind at{' '}
+            <a href={`mailto:${CONTACT_EMAIL}`} className="underline underline-offset-4 decoration-accent hover:text-secondary">{CONTACT_EMAIL}</a>
+          </p>
+          <NewsletterForm />
+        </div>
+      </section>
+
+      {/* Grey footer */}
+      <section className="bg-secondary text-white">
+        <div className="container mx-auto px-6 md:px-12 pt-16 pb-12 text-center">
+          <Link href="/calendar" aria-label="Breathe Write" className="inline-block">
+            <Image src="/brand/bw-logo-portrait.png" alt="Breathe Write" width={1014} height={432} className="h-28 md:h-32 w-auto mx-auto" />
+          </Link>
+          <p className="mt-6 text-base font-light text-white/85 max-w-xl mx-auto">
+            Just Breath. Return to yourself. Reconnect with your intuition. Awaken your creativity.
+          </p>
+        </div>
+
+        <div className="container mx-auto px-6 md:px-12">
+          <div className="border-t border-white/25" />
+        </div>
+
+        <div className="container mx-auto px-6 md:px-12 py-12 grid grid-cols-1 md:grid-cols-3 gap-10 text-base font-light">
+          <div className="space-y-5">
+            <h3 className="text-3xl text-white">Connect</h3>
+            <div className="flex items-center gap-5">
+              <a href="https://www.instagram.com/breathe8write/" target="_blank" rel="noreferrer" aria-label="Instagram" className="text-white/85 hover:text-accent transition-colors">
+                <InstagramIcon />
+              </a>
+              <a href="https://www.facebook.com/Breathe8Write/" target="_blank" rel="noreferrer" aria-label="Facebook" className="text-white/85 hover:text-accent transition-colors">
+                <FacebookIcon />
+              </a>
+            </div>
+            <p className="text-white/90">
+              <a href={`${WP}/privacy-policy/`} className="underline underline-offset-4 hover:text-accent">Privacy Policy &amp; Terms</a>
+              <span className="mx-2 text-white/50">|</span>
+              <a href={`${WP}/cookies-policy/`} className="underline underline-offset-4 hover:text-accent">Cookies</a>
+              <span className="mx-2 text-white/50">|</span>
+              <a href={`${WP}/refund-policy/`} className="underline underline-offset-4 hover:text-accent">Refund Policy</a>
+            </p>
+            <p className="text-accent">Breathewrite {new Date().getFullYear()}</p>
+          </div>
+
+          <div className="space-y-5">
+            <h3 className="text-3xl text-white">Contact</h3>
+            <a href={`mailto:${CONTACT_EMAIL}`} className="block text-white/90 underline underline-offset-4 hover:text-accent">{CONTACT_EMAIL}</a>
+          </div>
+
+          <div className="space-y-5">
+            <h3 className="text-3xl text-white">Explore</h3>
+            <ul className="space-y-2 text-white/90">
+              <li><Link href="/calendar" className="hover:text-accent">Calendar</Link></li>
+              <li><Link href="/membership" className="hover:text-accent">Membership</Link></li>
+              <li><Link href="/packages" className="hover:text-accent">Passes &amp; Gifts</Link></li>
+              <li><Link href="/private-classes" className="hover:text-accent">Private Classes</Link></li>
+              <li><Link href="/courses" className="hover:text-accent">Courses</Link></li>
+              <li><Link href="/retreats" className="hover:text-accent">Retreats</Link></li>
+            </ul>
           </div>
         </div>
-
-        {/* Links */}
-        <div>
-          <h3 className="font-heading text-xl mb-8 text-accent">Explore</h3>
-          <ul className="space-y-4 font-light text-[15px]">
-            <li>
-              <Link href="/calendar" className="text-primary-foreground/70 hover:text-accent transition-colors">Calendar</Link>
-            </li>
-            <li>
-              <Link href="/membership" className="text-primary-foreground/70 hover:text-accent transition-colors">Membership</Link></li>
-              <li><Link href="/packages" className="text-primary-foreground/70 hover:text-accent transition-colors">Packages</Link>
-            </li>
-          </ul>
-        </div>
-
-        {/* Legal */}
-        <div>
-          <h3 className="font-heading text-xl mb-8 text-accent">Legal</h3>
-          <ul className="space-y-4 font-light text-[15px]">
-            <li>
-              <Link href="/privacy" className="text-primary-foreground/70 hover:text-primary-foreground transition-colors">Privacy Policy</Link>
-            </li>
-            <li>
-              <Link href="/terms" className="text-primary-foreground/70 hover:text-primary-foreground transition-colors">Terms of Service</Link>
-            </li>
-            <li>
-              <Link href="/refunds" className="text-primary-foreground/70 hover:text-primary-foreground transition-colors">Refund Policy</Link>
-            </li>
-            <li>
-              <Link href="/accessibility" className="text-primary-foreground/70 hover:text-primary-foreground transition-colors">Accessibility</Link>
-            </li>
-          </ul>
-        </div>
-      </div>
-      
-      <div className="relative container mx-auto px-6 md:px-12 mt-4 pb-12 text-center md:text-left md:flex md:justify-between md:items-center text-primary-foreground/40 text-sm font-light z-10">
-        <p>© {new Date().getFullYear()} Breathe Write. All rights reserved.</p>
-        <p className="mt-2 md:mt-0">Designed and developed by Sanan Khan</p>
-      </div>
+      </section>
     </footer>
   )
 }

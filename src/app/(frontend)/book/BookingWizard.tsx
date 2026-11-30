@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Check, Loader2, Video, AlertCircle, Sparkles, MapPin } from 'lucide-react'
 import { createCheckoutSession } from '@/app/actions/checkout'
-import { MEMBERSHIP_PERKS, MEMBERSHIP_PRICE_GBP, MEMBERSHIP_TERMS, type MembershipStatus } from '@/lib/membership'
+import { MEMBERSHIP_CANCEL, MEMBERSHIP_PERKS, MEMBERSHIP_PRICE_GBP, MEMBERSHIP_TERMS, type MembershipStatus } from '@/lib/membership'
 import { formatLongDate, formatTime12h, minutesBetween } from '@/lib/time'
 
 type BookingEvent = {
@@ -154,16 +154,16 @@ export function BookingWizard({
 
       {membershipOnly && (
         <div className="bg-muted/30 p-6 rounded-2xl space-y-4">
-          <h3 className="font-medium text-lg">Monthly Membership</h3>
+          <h3 className="font-medium text-lg">The Breathe Write Membership</h3>
           <ul className="space-y-2 text-sm font-light text-foreground/80">
             {MEMBERSHIP_PERKS.map(perk => (
               <li key={perk} className="flex items-start gap-2"><Check className="w-4 h-4 shrink-0 mt-0.5 text-[#5B8260]" />{perk}</li>
             ))}
           </ul>
-          <p className="text-xs font-light text-muted-foreground">{MEMBERSHIP_TERMS}</p>
+          <p className="text-sm font-light text-foreground/80">{MEMBERSHIP_TERMS}<br />{MEMBERSHIP_CANCEL}</p>
           <div className="border-t border-border pt-4 flex justify-between font-medium">
             <span>Total</span>
-            <span>£{MEMBERSHIP_PRICE_GBP}.00 / month</span>
+            <span>£{MEMBERSHIP_PRICE_GBP}.00 per month</span>
           </div>
         </div>
       )}
@@ -182,10 +182,14 @@ export function BookingWizard({
         </p>
       ) : needsAccount ? (
         <div className="rounded-2xl border border-border p-6 space-y-4 text-center">
-          <h3 className="font-medium text-lg">Membership needs an account</h3>
+          <h3 className="font-medium text-lg">Create Your Member Account</h3>
           <p className="text-sm font-light text-foreground/80">
-            Create an account (or log in) so you can book online classes free and get your member discounts. You&rsquo;ll come straight back here to pay.
+            Create an account or log in to access your online group sessions and exclusive member discounts.
           </p>
+          <p className="text-sm font-light text-foreground/80">
+            You&rsquo;ll then be taken back to checkout to complete your membership.
+          </p>
+          <p className="text-sm text-foreground">{MEMBERSHIP_CANCEL}</p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Button asChild className="rounded-full px-8"><Link href={`/signup?callbackUrl=${authReturn}`}>Create Account</Link></Button>
             <Button asChild variant="outline" className="rounded-full px-8"><Link href={`/login?callbackUrl=${authReturn}`}>Log In</Link></Button>
@@ -226,7 +230,7 @@ export function BookingWizard({
           <div>
             <h4 className="font-medium text-lg mb-1">Add Monthly Membership</h4>
             <p className="text-sm font-light text-foreground/70 mb-2">
-              £{MEMBERSHIP_PRICE_GBP}/month for unlimited online group classes, plus 20% off private classes and online courses. This class is included free when you join today. Cancel with one month&rsquo;s notice.
+              £{MEMBERSHIP_PRICE_GBP}/month for unlimited online group classes, plus 20% off private classes and online courses. This class is included free when you join today. {MEMBERSHIP_CANCEL}
             </p>
             <span className="text-accent font-medium text-sm block">Highly Recommended</span>
           </div>

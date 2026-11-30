@@ -34,8 +34,19 @@ const CLASS_COLORS: Record<string, string> = {
   'Corporate Wellness': '#4682B4',
 }
 
-function getClassColor(event: { title: string; color?: string | null }): string {
+const IN_PERSON_COLOR = '#C4766E'
+
+function getClassColor(event: { title: string; color?: string | null; deliveryMode?: string }): string {
+  if (event.deliveryMode === 'IN_PERSON') return IN_PERSON_COLOR
   return event.color || CLASS_COLORS[event.title] || '#4A6FA5'
+}
+
+// Legend: one entry per online class shown this month, plus "In Person Classes".
+function legendOf(events: { title: string; color?: string | null; deliveryMode?: string }[]): [string, string][] {
+  const online = events.filter(e => e.deliveryMode !== 'IN_PERSON')
+  const entries: [string, string][] = Object.entries(Object.fromEntries(online.map(e => [e.title, getClassColor(e)])))
+  if (events.some(e => e.deliveryMode === 'IN_PERSON')) entries.push(['In Person Classes', IN_PERSON_COLOR])
+  return entries
 }
 
 export function PublicCalendar() {
@@ -241,7 +252,7 @@ export function PublicCalendar() {
 
           {/* Legend */}
           <div className="mt-6 flex items-center gap-4 flex-wrap justify-center px-4">
-            {Object.entries(Object.fromEntries(events.map(e => [e.title, getClassColor(e)]))).map(([name, color]) => (
+            {legendOf(events).map(([name, color]) => (
               <span key={name} className="flex items-center gap-1.5 text-xs text-muted-foreground">
                 <span className="w-3 h-3 rounded-sm" style={{ backgroundColor: color }} />
                 {name}

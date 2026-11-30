@@ -53,13 +53,13 @@ export default async function DashboardPage({
       : sp.membership === 'active'
       ? 'Your membership is already active.'
       : sp.membership === 'cancelled'
-      ? "Your cancellation is confirmed. Under the one-month notice period, one final monthly payment will be taken and your membership ends a month after it. The dates are shown below."
+      ? "Your membership is cancelled and no further payments will be taken. You keep full access, including your discounts, until the end of your current paid period."
       : sp.membership === 'cancel-failed'
       ? "We couldn't cancel your membership just now. Please try again, or email info@breathewrite.co.uk and we'll cancel it for you."
       : null
 
   return (
-    <div className="flex flex-col w-full bg-[#F5F4F0] pt-12 pb-24 min-h-screen">
+    <div className="flex flex-col w-full bg-background pt-16 pb-24 min-h-screen">
       <div className="container mx-auto px-6 md:px-12 max-w-5xl">
         {banner && (
           <div className="mb-6 flex items-start gap-3 rounded-2xl border border-[#5B8260]/40 bg-[#5B8260]/10 p-5 text-sm text-foreground">
@@ -118,7 +118,7 @@ export default async function DashboardPage({
                 <p className="text-muted-foreground font-light text-sm max-w-sm mb-6">
                   {isMember
                     ? 'As an active member, browse the calendar to reserve your spot for any available class at no extra charge.'
-                    : 'Browse the session calendar to book your next breathwork journey.'}
+                    : 'Browse the calendar to your next breathwork journey.'}
                 </p>
                 <Button asChild className="rounded-full px-8">
                   <Link href="/calendar">Browse Class Calendar</Link>
@@ -206,7 +206,7 @@ export default async function DashboardPage({
                     {billing.state === 'ongoing'
                       ? `£${MEMBERSHIP_PRICE_GBP} a month${billing.nextPaymentDate ? `, next payment on ${fmt(billing.nextPaymentDate)}` : ''}.`
                       : billing.state === 'ending'
-                      ? `Cancelled with one month's notice.${billing.finalPaymentDate ? ` Final payment of £${MEMBERSHIP_PRICE_GBP} on ${fmt(billing.finalPaymentDate)}.` : ''}${billing.endsOn ? ` Membership ends on ${fmt(billing.endsOn)}.` : ''}`
+                      ? `Cancelled. No further payments will be taken.${billing.endsOn ? ` Your membership and discounts continue until ${fmt(billing.endsOn)}.` : ''}`
                       : memberUntil
                       ? `Active until ${memberUntil}.`
                       : ''}
@@ -229,9 +229,8 @@ export default async function DashboardPage({
                         }}
                       >
                         <p className="text-xs font-light text-primary-foreground/80">
-                          Cancelling needs one month&rsquo;s notice: your next monthly payment
-                          {billing.nextPaymentDate ? ` (${fmt(billing.nextPaymentDate)})` : ''} will still be taken, and your
-                          membership and discounts continue until a month after it. No payments after that.
+                          No further payments will be taken. You keep full access, including your discounts, until the end of
+                          your current paid period{billing.nextPaymentDate ? ` (${fmt(billing.nextPaymentDate)})` : ''}.
                         </p>
                         <Button type="submit" variant="secondary" className="w-full rounded-full">
                           Yes, cancel my membership

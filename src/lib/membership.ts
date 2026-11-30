@@ -6,12 +6,13 @@ export const MEMBERSHIP_PRICE_GBP = 75
 export const MEMBER_DISCOUNT = 0.2
 
 export const MEMBERSHIP_PERKS = [
-  'Unlimited online group classes every month',
-  '20% off private classes',
+  'Unlimited live online group sessions each month',
+  '20% off private sessions',
   '20% off online courses',
 ]
 
-export const MEMBERSHIP_TERMS = `£${MEMBERSHIP_PRICE_GBP} a month, ongoing. Cancel with one month's notice.`
+export const MEMBERSHIP_TERMS = `£${MEMBERSHIP_PRICE_GBP} per month, with automatic monthly renewal.`
+export const MEMBERSHIP_CANCEL = 'No minimum commitment. Cancel anytime.'
 
 export type MembershipStatus = {
   active: boolean

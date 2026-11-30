@@ -13,8 +13,8 @@ export function BuyPackageButton({ slug, label, highlight }: { slug: string; lab
       <Button
         type="button"
         disabled={pending}
-        variant={highlight ? 'default' : 'outline'}
-        className="w-full rounded-full py-5"
+        variant="outline"
+        className={`w-full rounded-full py-5 border-accent hover:bg-accent ${highlight ? 'bg-accent' : 'bg-white'}`}
         onClick={() =>
           start(async () => {
             setError(null)

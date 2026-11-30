@@ -2,16 +2,30 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Menu, X } from 'lucide-react'
-import { Button, buttonVariants } from '../ui/button'
+import { buttonVariants } from '../ui/button'
+import { PINK_BUTTON } from '@/lib/ui-classes'
 
 const NAV_LINKS = [
   { name: 'Calendar', href: '/calendar' },
   { name: 'Membership', href: '/membership' },
-  { name: 'Packages', href: '/packages' },
+  { name: 'Passes & Gifts', href: '/packages' },
+  { name: 'Private Classes', href: '/private-classes' },
+  { name: 'Courses', href: '/courses' },
+  { name: 'Retreats', href: '/retreats' },
 ]
+
+
+function Logo({ className = '' }: { className?: string }) {
+  return (
+    <Link href="/calendar" aria-label="Breathe Write" className={`block shrink-0 ${className}`}>
+      <Image src="/brand/bw-logo.png" alt="Breathe Write" width={2265} height={437} priority className="h-8 xl:h-9 w-auto" />
+    </Link>
+  )
+}
 
 export function Header() {
   const [isScrolled, setIsScrolled] = useState(false)
@@ -48,19 +62,16 @@ export function Header() {
       }`}
     >
       <div className="container mx-auto px-6 md:px-12 flex items-center justify-between">
-        {/* Logo */}
-        <Link href="/calendar" className="font-heading text-2xl font-semibold tracking-wide text-primary">
-          Breathe Write
-        </Link>
+        <Logo />
 
         {/* Desktop Nav */}
-        <nav className="hidden md:flex items-center gap-8">
+        <nav className="hidden lg:flex items-center gap-5 xl:gap-7 font-nav text-[15px] font-medium">
           {NAV_LINKS.map((link) => (
             <Link
               key={link.name}
               href={link.href}
-              className={`text-sm tracking-wide transition-colors hover:text-accent ${
-                pathname === link.href ? 'text-primary font-medium' : 'text-secondary'
+              className={`whitespace-nowrap transition-colors hover:text-secondary ${
+                pathname === link.href ? 'text-primary underline underline-offset-8 decoration-accent decoration-2' : 'text-primary/85'
               }`}
             >
               {link.name}
@@ -69,21 +80,21 @@ export function Header() {
         </nav>
 
         {/* CTAs */}
-        <div className="hidden md:flex items-center gap-4">
-          <Link href="/login?as=admin" className="text-xs font-medium text-muted-foreground hover:text-accent transition-colors">
+        <div className="hidden lg:flex items-center gap-4 font-nav text-[15px] font-medium">
+          <Link href="/login?as=admin" className="whitespace-nowrap text-primary/85 hover:text-secondary transition-colors">
             Admin Login
           </Link>
-          <Link href="/dashboard" className="text-sm font-medium text-primary hover:text-accent transition-colors">
+          <Link href="/dashboard" className="whitespace-nowrap text-primary/85 hover:text-secondary transition-colors">
             Member Login
           </Link>
-          <Link href="/calendar" className={buttonVariants({ className: "rounded-full px-6 py-5 text-sm tracking-wide" })}>
+          <Link href="/calendar" className={buttonVariants({ className: PINK_BUTTON })}>
             Book Now
           </Link>
         </div>
 
         {/* Mobile Menu Toggle */}
         <button
-          className="md:hidden text-primary p-2"
+          className="lg:hidden text-primary p-2"
           onClick={() => setIsMobileMenuOpen(true)}
           aria-label="Open menu"
         >
@@ -102,9 +113,7 @@ export function Header() {
             className="fixed inset-0 z-[100] bg-[#F9F8F6] flex flex-col pt-6 px-6 overflow-y-auto"
           >
             <div className="flex items-center justify-between mb-12">
-              <Link href="/calendar" className="font-heading text-2xl font-semibold tracking-wide text-primary">
-                Breathe Write
-              </Link>
+              <Logo />
               <button
                 className="text-primary p-2"
                 onClick={() => setIsMobileMenuOpen(false)}
@@ -124,13 +133,13 @@ export function Header() {
                 </Link>
               ))}
               <div className="h-px w-full bg-border my-4" />
-              <Link href="/dashboard" className="text-xl font-heading text-secondary">
+              <Link href="/dashboard" className="text-xl font-heading text-primary">
                 Member Login
               </Link>
-              <Link href="/login?as=admin" className="text-base font-heading text-muted-foreground">
+              <Link href="/login?as=admin" className="text-xl font-heading text-primary">
                 Admin Login
               </Link>
-              <Link href="/calendar" className={buttonVariants({ className: "rounded-full w-full py-6 text-lg mt-4" })}>
+              <Link href="/calendar" className={buttonVariants({ className: `${PINK_BUTTON} w-full py-6 text-lg mt-4` })}>
                 Book Now
               </Link>
             </nav>
