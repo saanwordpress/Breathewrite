@@ -3,10 +3,11 @@ import { Button } from '@/components/ui/button'
 import { Check } from 'lucide-react'
 import { MEMBERSHIP_PERKS, MEMBERSHIP_PRICE_GBP } from '@/lib/membership'
 import { PINK_BUTTON } from '@/lib/ui-classes'
+import { FaqList, type Faq } from '@/components/site/FaqList'
 
 const FEATURES = [...MEMBERSHIP_PERKS, 'Flexible monthly membership. Cancel anytime']
 
-const FAQS = [
+const FAQS: Faq[] = [
   {
     q: 'How do I book a session as a member?',
     a: [
@@ -74,16 +75,11 @@ export default function MembershipPage() {
       <section className="pb-8">
         <div className="container mx-auto px-6 md:px-12 max-w-3xl">
           <h2 className="text-4xl text-primary text-center mb-10">Membership FAQs</h2>
-          <div className="space-y-6">
-            {FAQS.map(f => (
-              <div key={f.q} className="bg-muted p-8 rounded-2xl space-y-3">
-                <h3 className="font-sans text-lg font-medium text-primary">{f.q}</h3>
-                {f.a.map(line => (
-                  <p key={line} className="font-light text-primary/85 leading-relaxed">{line}</p>
-                ))}
-              </div>
-            ))}
-          </div>
+          <FaqList items={FAQS} defaultOpen={0} />
+          <p className="mt-8 text-center text-sm font-light text-primary/75">
+            Still have a question? Email Rosalind at{' '}
+            <a href="mailto:rosalind@breathewrite.co.uk" className="underline decoration-accent underline-offset-4 hover:text-secondary">rosalind@breathewrite.co.uk</a>
+          </p>
         </div>
       </section>
     </div>
