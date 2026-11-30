@@ -62,11 +62,11 @@ export function Header() {
         isScrolled ? 'bg-background/80 backdrop-blur-md shadow-sm py-4' : 'bg-transparent py-6'
       }`}
     >
-      <div className="container mx-auto px-6 md:px-12 flex items-center justify-between">
+      <div className="container mx-auto px-6 md:px-12 flex items-center justify-between gap-8">
         <Logo />
 
         {/* Desktop Nav */}
-        <nav className="hidden lg:flex items-center gap-5 xl:gap-7 font-nav text-[15px] font-medium">
+        <nav className="hidden xl:flex items-center gap-5 2xl:gap-8 font-nav text-[15px] font-medium">
           {NAV_LINKS.map((link) => (
             <Link
               key={link.name}
@@ -81,7 +81,7 @@ export function Header() {
         </nav>
 
         {/* CTAs */}
-        <div className="hidden lg:flex items-center gap-4 font-nav text-[15px] font-medium">
+        <div className="hidden xl:flex items-center gap-5 shrink-0 font-nav text-[15px] font-medium">
           <Link href="/login?as=admin" className="whitespace-nowrap text-primary/85 hover:text-secondary transition-colors">
             Admin Login
           </Link>
@@ -95,7 +95,7 @@ export function Header() {
 
         {/* Mobile Menu Toggle */}
         <button
-          className="lg:hidden text-primary p-2"
+          className="xl:hidden text-primary p-2"
           onClick={() => setIsMobileMenuOpen(true)}
           aria-label="Open menu"
         >
