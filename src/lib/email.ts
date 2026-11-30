@@ -123,7 +123,7 @@ ${pkg.isGift
   ? `<p>To arrange your private sessions, simply email Rosalind at <a href="mailto:rosalind@breathewrite.co.uk">rosalind@breathewrite.co.uk</a> and she will find times that suit you.</p>`
   : `<p>To book, log in and choose a class on the calendar. Your pass is applied automatically, so there is nothing to pay.</p>`}
 ${pkg.note ? `<p><em>${esc(pkg.note)}.</em></p>` : ''}
-${pkg.isGift ? '' : `<p><a href="${site}/calendar" style="background:#4A6FA5;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none">Book a session</a></p>`}
+${pkg.isGift ? '' : `<p><a href="${site}/calendar" style="background:#EBCBBA;color:#2E3337;padding:12px 22px;border-radius:999px;text-decoration:none">Book a session</a></p>`}
 <p style="color:#777;font-size:13px">Breathe Write</p></div>`,
     }),
     resend.emails.send({

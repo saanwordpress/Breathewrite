@@ -34,7 +34,7 @@ export function TestimonialCarousel({ testimonials }: TestimonialCarouselProps) 
   const y = useTransform(scrollYProgress, [0, 1], [0, -50])
 
   return (
-    <section ref={containerRef} className="py-24 bg-secondary/5 relative overflow-hidden">
+    <section ref={containerRef} className="py-24 bg-muted relative overflow-hidden">
       <motion.div style={{ y }} className="absolute inset-0 z-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-primary/5 via-transparent to-transparent opacity-50" />
       
       <div className="container mx-auto px-6 md:px-12 mb-12 relative z-10">
@@ -71,7 +71,7 @@ export function TestimonialCarousel({ testimonials }: TestimonialCarouselProps) 
                 </div>
                 
                 <Dialog>
-                  <DialogTrigger render={<Button variant="ghost" size="icon" className="rounded-full hover:bg-secondary/10 hover:text-secondary group" />}>
+                  <DialogTrigger render={<Button variant="ghost" size="icon" className="rounded-full hover:bg-muted hover:text-secondary group" />}>
                     <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                   </DialogTrigger>
                   <DialogContent className="sm:max-w-2xl md:max-w-3xl p-8 md:p-12">

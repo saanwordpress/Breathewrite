@@ -62,19 +62,19 @@ export default async function DashboardPage({
     <div className="flex flex-col w-full bg-background pt-16 pb-24 min-h-screen">
       <div className="container mx-auto px-6 md:px-12 max-w-5xl">
         {banner && (
-          <div className="mb-6 flex items-start gap-3 rounded-2xl border border-[#5B8260]/40 bg-[#5B8260]/10 p-5 text-sm text-foreground">
-            <CheckCircle2 className="w-5 h-5 shrink-0 text-[#5B8260]" />
+          <div className="mb-6 flex items-start gap-3 rounded-2xl border border-border bg-muted p-5 text-sm text-foreground">
+            <CheckCircle2 className="w-5 h-5 shrink-0 text-[#6A7382]" />
             <span>{banner}</span>
           </div>
         )}
 
         {/* Profile Header */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center bg-white border border-border/40 rounded-3xl p-8 mb-8 shadow-sm gap-6">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center bg-card border border-border/40 rounded-3xl p-8 mb-8 shadow-sm gap-6">
           <div>
             <div className="flex items-center gap-3 mb-2">
               <h1 className="text-3xl font-heading text-primary">Welcome, {name || email}</h1>
               {isMember && (
-                <span className="bg-[#5B8260] text-white text-xs font-semibold px-3 py-1 rounded-full flex items-center gap-1.5 shadow-xs">
+                <span className="bg-secondary text-white text-xs font-semibold px-3 py-1 rounded-full flex items-center gap-1.5 shadow-xs">
                   <Sparkles className="w-3.5 h-3.5" /> Monthly Member
                 </span>
               )}
@@ -112,7 +112,7 @@ export default async function DashboardPage({
             </div>
 
             {userBookings.length === 0 ? (
-              <div className="bg-white border border-border/40 rounded-3xl p-10 flex flex-col items-center justify-center text-center shadow-sm">
+              <div className="bg-card border border-border/40 rounded-3xl p-10 flex flex-col items-center justify-center text-center shadow-sm">
                 <Calendar className="w-12 h-12 text-muted-foreground/40 mb-4" />
                 <h3 className="text-lg font-heading mb-2">No Upcoming Sessions Booked</h3>
                 <p className="text-muted-foreground font-light text-sm max-w-sm mb-6">
@@ -129,11 +129,11 @@ export default async function DashboardPage({
                 {userBookings.map((booking) => (
                   <div
                     key={booking.id}
-                    className={`bg-white border border-border/40 rounded-2xl p-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 ${booking.isPast ? 'opacity-60' : ''}`}
+                    className={`bg-card border border-border/40 rounded-2xl p-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 ${booking.isPast ? 'opacity-60' : ''}`}
                   >
                     <div>
                       <div className="flex items-center gap-2 mb-1">
-                        <CheckCircle2 className="w-4 h-4 text-[#5B8260]" />
+                        <CheckCircle2 className="w-4 h-4 text-[#6A7382]" />
                         <h3 className="text-lg font-heading text-primary">{booking.title}</h3>
                       </div>
                       <p className="text-xs text-muted-foreground font-light">
@@ -148,22 +148,22 @@ export default async function DashboardPage({
                     </div>
 
                     {booking.isPast ? (
-                      <span className="text-xs text-muted-foreground bg-muted/40 px-3 py-1.5 rounded-full font-medium">
+                      <span className="text-xs text-muted-foreground bg-muted px-3 py-1.5 rounded-full font-medium">
                         Completed
                       </span>
                     ) : booking.inPerson ? (
-                      <span className="text-xs text-foreground/80 bg-muted/40 px-3 py-1.5 rounded-full font-medium text-right">
+                      <span className="text-xs text-foreground/80 bg-muted px-3 py-1.5 rounded-full font-medium text-right">
                         In person{booking.location ? ` · ${booking.location}` : ''}
                       </span>
                     ) : booking.meetingUrl ? (
-                      <Button asChild size="sm" className="rounded-full bg-[#4A6FA5] hover:bg-[#3B5B88] text-white">
+                      <Button asChild size="sm" className="rounded-full bg-secondary hover:bg-primary text-white">
                         <a href={booking.meetingUrl} target="_blank" rel="noreferrer">
                           <Video className="w-4 h-4 mr-2" />
                           Join {meetingProviderName(booking.meetingUrl)}
                         </a>
                       </Button>
                     ) : (
-                      <span className="text-xs text-muted-foreground bg-muted/40 px-3 py-1.5 rounded-full font-medium">
+                      <span className="text-xs text-muted-foreground bg-muted px-3 py-1.5 rounded-full font-medium">
                         Confirmed · link to follow by email
                       </span>
                     )}
@@ -176,7 +176,7 @@ export default async function DashboardPage({
           {/* Sidebar */}
           <div className="space-y-6">
             <h2 className="text-2xl font-heading text-primary">My Packages</h2>
-            <div className="bg-white border border-border/40 rounded-3xl p-6 shadow-sm space-y-4">
+            <div className="bg-card border border-border/40 rounded-3xl p-6 shadow-sm space-y-4">
               {packages.length === 0 ? (
                 <p className="text-sm font-light text-muted-foreground">No active packages.</p>
               ) : (

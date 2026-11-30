@@ -19,7 +19,7 @@ export function FaqAccordion({ items }: { items: FAQItem[] }) {
         return (
           <div 
             key={idx} 
-            className={`border rounded-2xl overflow-hidden transition-colors duration-300 ${isOpen ? 'bg-white border-primary/20 shadow-sm' : 'bg-transparent border-border/60 hover:border-primary/20'}`}
+            className={`border rounded-2xl overflow-hidden transition-colors duration-300 ${isOpen ? 'bg-card border-primary/20 shadow-sm' : 'bg-transparent border-border/60 hover:border-primary/20'}`}
           >
             <button
               onClick={() => setOpenIndex(isOpen ? null : idx)}

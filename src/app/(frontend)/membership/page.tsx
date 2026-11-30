@@ -26,7 +26,7 @@ const FAQS = [
 export default function MembershipPage() {
   return (
     <div className="flex flex-col w-full bg-background pb-24">
-      <section className="bg-accent/35 py-20 text-center">
+      <section className="bg-sand py-20 text-center">
         <div className="container mx-auto px-6 md:px-12 max-w-3xl space-y-4">
           <h1 className="text-5xl md:text-6xl text-primary mb-6">The Breathe Write Membership</h1>
           <p className="text-lg font-light leading-relaxed text-primary/85">
@@ -76,7 +76,7 @@ export default function MembershipPage() {
           <h2 className="text-4xl text-primary text-center mb-10">Membership FAQs</h2>
           <div className="space-y-6">
             {FAQS.map(f => (
-              <div key={f.q} className="bg-[#E9E8E2] p-8 rounded-2xl space-y-3">
+              <div key={f.q} className="bg-muted p-8 rounded-2xl space-y-3">
                 <h3 className="font-sans text-lg font-medium text-primary">{f.q}</h3>
                 {f.a.map(line => (
                   <p key={line} className="font-light text-primary/85 leading-relaxed">{line}</p>

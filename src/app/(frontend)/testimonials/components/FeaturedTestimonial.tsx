@@ -14,7 +14,7 @@ export function FeaturedTestimonial({ quote, name, role }: FeaturedTestimonialPr
     <section className="py-24 relative overflow-hidden">
       {/* Background elements for depth */}
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-secondary/5 to-transparent z-0" />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-primary/5 rounded-full blur-[100px] z-0" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-muted rounded-full blur-[100px] z-0" />
       
       <div className="container relative z-10 mx-auto px-6 md:px-12 max-w-4xl">
         <motion.div

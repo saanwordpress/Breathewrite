@@ -20,7 +20,7 @@ export function OfferCard({ title, lines, note, cta, href }: { title: string; li
       <div className="mt-auto pt-6">
         <a
           href={href}
-          className="flex w-full items-center justify-center gap-2 rounded-full border border-accent bg-white py-3 text-sm text-primary transition-colors hover:bg-accent"
+          className="flex w-full items-center justify-center gap-2 rounded-full border border-accent bg-card py-3 text-sm text-primary transition-colors hover:bg-accent"
         >
           <Mail className="h-4 w-4" /> {cta}
         </a>
@@ -31,7 +31,7 @@ export function OfferCard({ title, lines, note, cta, href }: { title: string; li
 
 export function PageHero({ title, intro }: { title: string; intro?: React.ReactNode }) {
   return (
-    <section className="bg-accent/35 py-20 text-center">
+    <section className="bg-sand py-20 text-center">
       <div className="container mx-auto max-w-3xl px-6 md:px-12">
         <h1 className="mb-6 text-5xl text-primary md:text-6xl">{title}</h1>
         {intro && <div className="text-lg font-light leading-relaxed text-primary/85">{intro}</div>}

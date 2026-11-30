@@ -6,11 +6,12 @@
 
 @theme {
   --color-background: var(--background);
+  --color-sand: #E2D6C6;
   --color-foreground: var(--foreground);
   --font-sans: var(--font-dm-sans), "DM Sans", sans-serif;
   --font-heading: var(--font-romie), Romie, Georgia, serif;
   --font-nav: var(--font-instrument), "Instrument Sans", sans-serif;
-  --font-quote: var(--font-cormorant), "Cormorant Garamond", serif;
+  --font-quote: var(--font-romie), Romie, Georgia, serif;
   --font-mono: var(--font-geist-mono);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -54,36 +55,36 @@
 :root {
   --background: #F7F6F2;
   --foreground: #2E3337;
-  --card: #FFFFFF;
+  --card: #FCFBF7;
   --card-foreground: #2E3337;
-  --popover: #FFFFFF;
+  --popover: #FCFBF7;
   --popover-foreground: #2E3337;
   --primary: #2E3337;
   --primary-foreground: #F7F6F2;
   --secondary: #6A7382;
   --secondary-foreground: #FFFFFF;
-  --muted: #E2E0D8;
+  --muted: #E9E8E2;
   --muted-foreground: #6A7382;
   --accent: #EBCBBA;
   --accent-foreground: #2E3337;
   --destructive: #EF4444;
   --destructive-foreground: #FFFFFF;
-  --border: #E2E0D8;
-  --input: #E2E0D8;
+  --border: #DDDDDB;
+  --input: #DDDDDB;
   --ring: #EBCBBA;
   --chart-1: #EBCBBA;
   --chart-2: #6A7382;
   --chart-3: #2E3337;
-  --chart-4: #8DA399;
-  --chart-5: #E2E0D8;
+  --chart-4: #E2D6C6;
+  --chart-5: #DDDDDB;
   --radius: 1.5rem; /* 24px border radii for major cards */
-  --sidebar: #FFFFFF;
+  --sidebar: #FCFBF7;
   --sidebar-foreground: #2E3337;
   --sidebar-primary: #2E3337;
   --sidebar-primary-foreground: #F7F6F2;
   --sidebar-accent: #EBCBBA;
   --sidebar-accent-foreground: #2E3337;
-  --sidebar-border: #E2E0D8;
+  --sidebar-border: #DDDDDB;
   --sidebar-ring: #EBCBBA;
 }
 

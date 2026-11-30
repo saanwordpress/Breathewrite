@@ -106,14 +106,14 @@ export function BookingWizard({
       <h2 className="text-2xl font-heading">Review & Checkout</h2>
 
       {canceled && (
-        <div className="flex items-start gap-3 rounded-2xl border border-border bg-muted/30 p-4 text-sm">
+        <div className="flex items-start gap-3 rounded-2xl border border-border bg-muted p-4 text-sm">
           <AlertCircle className="w-5 h-5 shrink-0 text-muted-foreground" />
           <span>Payment was cancelled and you have not been charged. You can try again below.</span>
         </div>
       )}
 
       {event && (
-        <div className="bg-muted/30 p-6 rounded-2xl space-y-4">
+        <div className="bg-muted p-6 rounded-2xl space-y-4">
           <h3 className="font-medium text-lg">Booking Summary</h3>
           <Row label="Class" value={event.title} />
           {event.summary && <p className="text-sm font-light text-foreground/70">{event.summary}</p>}
@@ -142,7 +142,7 @@ export function BookingWizard({
               ) : discountPercent > 0 ? (
                 <span className="flex items-center gap-2">
                   <span className="line-through text-muted-foreground font-light">£{event.price.toFixed(2)}</span> £{classPrice.toFixed(2)}
-                  <span className="text-xs font-light text-[#5B8260]">({discountPercent}% member discount)</span>
+                  <span className="text-xs font-light text-[#6A7382]">({discountPercent}% member discount)</span>
                 </span>
               ) : (
                 <span>£{event.price.toFixed(2)}</span>
@@ -153,11 +153,11 @@ export function BookingWizard({
       )}
 
       {membershipOnly && (
-        <div className="bg-muted/30 p-6 rounded-2xl space-y-4">
+        <div className="bg-muted p-6 rounded-2xl space-y-4">
           <h3 className="font-medium text-lg">The Breathe Write Membership</h3>
           <ul className="space-y-2 text-sm font-light text-foreground/80">
             {MEMBERSHIP_PERKS.map(perk => (
-              <li key={perk} className="flex items-start gap-2"><Check className="w-4 h-4 shrink-0 mt-0.5 text-[#5B8260]" />{perk}</li>
+              <li key={perk} className="flex items-start gap-2"><Check className="w-4 h-4 shrink-0 mt-0.5 text-[#6A7382]" />{perk}</li>
             ))}
           </ul>
           <p className="text-sm font-light text-foreground/80">{MEMBERSHIP_TERMS}<br />{MEMBERSHIP_CANCEL}</p>
@@ -169,8 +169,8 @@ export function BookingWizard({
       )}
 
       {isFreeForMember && (
-        <div className="flex items-start gap-3 rounded-2xl border border-[#5B8260]/40 bg-[#5B8260]/10 p-5 text-sm">
-          <Sparkles className="w-5 h-5 shrink-0 text-[#5B8260]" />
+        <div className="flex items-start gap-3 rounded-2xl border border-border bg-muted p-5 text-sm">
+          <Sparkles className="w-5 h-5 shrink-0 text-[#6A7382]" />
           <span><strong>{coverageLabel}.</strong> No payment needed.</span>
         </div>
       )}
@@ -210,7 +210,7 @@ export function BookingWizard({
             </span>
           </label>
           {!event?.inPerson && <p className="flex items-start gap-2 text-xs text-muted-foreground font-light">
-            <Sparkles className="w-4 h-4 shrink-0 text-[#5B8260]" />
+            <Sparkles className="w-4 h-4 shrink-0 text-[#6A7382]" />
             <span>
               Have a membership or package? <Link href={`/login?callbackUrl=${encodeURIComponent(returnTo)}`} className="underline underline-offset-4">Log in</Link> to use it for this class.
             </span>
@@ -222,7 +222,7 @@ export function BookingWizard({
         <button
           type="button"
           onClick={() => setAddMembership(!addMembership)}
-          className={`w-full p-6 rounded-2xl border transition-all text-left flex items-start gap-4 ${addMembership ? 'border-accent bg-accent/10 ring-1 ring-accent' : 'border-border hover:border-accent/50'}`}
+          className={`w-full p-6 rounded-2xl border transition-all text-left flex items-start gap-4 ${addMembership ? 'border-accent bg-muted ring-1 ring-accent' : 'border-border hover:border-accent/50'}`}
         >
           <div className={`w-6 h-6 rounded-full border flex items-center justify-center flex-shrink-0 mt-0.5 ${addMembership ? 'bg-accent border-accent text-primary' : 'border-border'}`}>
             {addMembership && <Check className="w-4 h-4" />}

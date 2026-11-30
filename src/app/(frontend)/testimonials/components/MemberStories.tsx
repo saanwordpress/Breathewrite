@@ -50,7 +50,7 @@ export function MemberStories() {
               <Quote className="w-10 h-10 text-accent/20 absolute top-8 right-8 group-hover:text-accent/40 transition-colors" />
               
               <div className="mb-8">
-                <span className="inline-block px-3 py-1 bg-secondary/10 text-secondary text-xs font-medium uppercase tracking-widest rounded-full mb-6">
+                <span className="inline-block px-3 py-1 bg-muted text-secondary text-xs font-medium uppercase tracking-widest rounded-full mb-6">
                   Member for {story.months}
                 </span>
                 <p className="text-foreground/80 font-quote italic text-xl leading-relaxed relative z-10">

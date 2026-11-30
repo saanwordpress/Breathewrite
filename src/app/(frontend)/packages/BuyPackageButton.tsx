@@ -14,7 +14,7 @@ export function BuyPackageButton({ slug, label, highlight }: { slug: string; lab
         type="button"
         disabled={pending}
         variant="outline"
-        className={`w-full rounded-full py-5 border-accent hover:bg-accent ${highlight ? 'bg-accent' : 'bg-white'}`}
+        className={`w-full rounded-full py-5 border-accent hover:bg-accent ${highlight ? 'bg-accent' : 'bg-card'}`}
         onClick={() =>
           start(async () => {
             setError(null)

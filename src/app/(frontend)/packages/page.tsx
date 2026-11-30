@@ -32,7 +32,7 @@ function SectionTitle({ icon, title, intro }: { icon: React.ReactNode; title: st
   return (
     <div className="mb-8 mt-16">
       <h2 className="flex items-center gap-3 text-4xl text-primary">
-        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-accent/50 text-primary">{icon}</span>
+        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-accent text-primary">{icon}</span>
         {title}
       </h2>
       {intro && <p className="mt-3 max-w-2xl text-base font-light text-primary/80">{intro}</p>}
@@ -58,7 +58,7 @@ export default async function PackagesPage({
 
   return (
     <div className="flex w-full flex-col bg-background pb-24">
-      <section className="bg-accent/35 py-20 text-center">
+      <section className="bg-sand py-20 text-center">
         <div className="container mx-auto max-w-3xl px-6 md:px-12">
           <h1 className="mb-6 text-5xl text-primary md:text-6xl">Breathe Write Passes</h1>
           <p className="text-lg font-light leading-relaxed text-primary/85">
@@ -69,15 +69,15 @@ export default async function PackagesPage({
 
       <div className="container mx-auto max-w-6xl px-6 md:px-12">
         {sp.canceled === 'true' && (
-          <div className="mt-10 flex items-start gap-3 rounded-2xl border border-border bg-muted/30 p-4 text-sm">
+          <div className="mt-10 flex items-start gap-3 rounded-2xl border border-border bg-muted p-4 text-sm">
             <AlertCircle className="h-5 w-5 shrink-0 text-muted-foreground" />
             <span>Payment was cancelled and you have not been charged.</span>
           </div>
         )}
 
         {active.length > 0 && (
-          <div className="mt-10 space-y-2 rounded-3xl border border-[#5B8260]/40 bg-[#5B8260]/10 p-6">
-            <h2 className="flex items-center gap-2 font-sans text-base font-medium"><Sparkles className="h-5 w-5 text-[#5B8260]" /> Your active passes</h2>
+          <div className="mt-10 space-y-2 rounded-3xl border border-border bg-muted p-6">
+            <h2 className="flex items-center gap-2 font-sans text-base font-medium"><Sparkles className="h-5 w-5 text-[#6A7382]" /> Your active passes</h2>
             {active.map(a => (
               <p key={a.id} className="text-sm font-light">
                 <strong className="font-medium">{a.name}</strong>:{' '}
@@ -115,7 +115,7 @@ export default async function PackagesPage({
           {gifts.map(p => <PassCard key={p.slug} p={p} highlight={chosen === p.slug} verb="Buy" />)}
         </div>
 
-        <div className="mt-20 max-w-3xl space-y-6 rounded-3xl bg-[#E9E8E2] p-8 md:p-10">
+        <div className="mt-20 max-w-3xl space-y-6 rounded-3xl bg-muted p-8 md:p-10">
           <h2 className="text-4xl text-primary">How Your Pass Works</h2>
           <div>
             <h3 className="mb-1 font-sans text-base font-medium text-primary">Booking your sessions</h3>

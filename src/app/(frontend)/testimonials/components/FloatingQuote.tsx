@@ -13,7 +13,7 @@ export function FloatingQuote({ quote, author, role }: FloatingQuoteProps) {
   return (
     <section className="py-24 md:py-32 relative overflow-hidden flex items-center justify-center bg-background">
       {/* Premium Ambient Background */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[60vw] max-w-[800px] aspect-square rounded-full bg-accent/5 blur-[120px] pointer-events-none" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[60vw] max-w-[800px] aspect-square rounded-full bg-muted blur-[120px] pointer-events-none" />
       
       <div className="container mx-auto px-6 md:px-12 max-w-4xl text-center relative z-10">
         <motion.div
@@ -40,7 +40,7 @@ export function FloatingQuote({ quote, author, role }: FloatingQuoteProps) {
               transition={{ duration: 1, delay: 0.4 }}
               className="mt-12 md:mt-16 flex flex-col items-center justify-center relative z-10"
             >
-              <div className="w-12 h-[1px] bg-accent/50 mb-6" />
+              <div className="w-12 h-[1px] bg-accent mb-6" />
               <p className="font-heading text-xl md:text-2xl text-primary tracking-wide">
                 {author}
               </p>

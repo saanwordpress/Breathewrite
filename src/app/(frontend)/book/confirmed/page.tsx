@@ -20,7 +20,7 @@ function Shell({ title, children }: { title: string; children: React.ReactNode }
     <div className="flex flex-col w-full bg-background min-h-screen pt-24 pb-24">
       <div className="container mx-auto px-6 max-w-2xl">
         <div className="bg-card border border-border rounded-3xl p-8 md:p-12 shadow-xl text-center space-y-6">
-          <CheckCircle2 className="w-14 h-14 mx-auto text-[#5B8260]" />
+          <CheckCircle2 className="w-14 h-14 mx-auto text-[#6A7382]" />
           <h1 className="text-3xl md:text-4xl font-heading">{title}</h1>
           {children}
           <Button asChild variant="outline" className="rounded-full px-8">
@@ -34,7 +34,7 @@ function Shell({ title, children }: { title: string; children: React.ReactNode }
 
 function ClassSummary({ booking }: { booking: BookingRecord }) {
   return (
-    <div className="bg-muted/30 rounded-2xl p-6 text-left space-y-1">
+    <div className="bg-muted rounded-2xl p-6 text-left space-y-1">
       <p className="font-medium text-lg">{booking.title}</p>
       <p className="text-sm text-foreground/80 font-light">
         {formatLongDate(booking.date)} · {formatTime12h(booking.startTime)} – {formatTime12h(booking.endTime)} (UK time)
@@ -97,7 +97,7 @@ export default async function BookingConfirmedPage({
       <Shell title={booking ? "You're booked!" : 'Welcome to the membership!'}>
         {booking && <ClassSummary booking={booking} />}
         {booking?.meetingUrl && (
-          <Button asChild className="rounded-full px-8 bg-[#4A6FA5] hover:bg-[#3B5B88] text-white">
+          <Button asChild className="rounded-full px-8 bg-secondary hover:bg-primary text-white">
             <a href={booking.meetingUrl} target="_blank" rel="noreferrer">
               <Video className="w-4 h-4 mr-2" /> Join {meetingProviderName(booking.meetingUrl)} link
             </a>

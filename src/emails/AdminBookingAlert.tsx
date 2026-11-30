@@ -147,8 +147,8 @@ const detailText = {
 };
 
 const button = {
-  backgroundColor: '#4A6FA5',
-  color: '#ffffff',
+  backgroundColor: '#EBCBBA',
+  color: '#2E3337',
   padding: '14px 28px',
   borderRadius: '30px',
   textDecoration: 'none',

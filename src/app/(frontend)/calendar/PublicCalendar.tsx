@@ -22,30 +22,20 @@ type CalendarEvent = {
 const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 const DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 
-// Color mapping for known class types
-const CLASS_COLORS: Record<string, string> = {
-  'Breathe & Flow': '#4A6FA5',
-  'Breathe & Write': '#6B8E6B',
-  'Breathe & Go': '#E8A838',
-  'Neurodynamic Breathwork': '#9B6B9B',
-  'Private 1:1 Session | 60 mins': '#C4766E',
-  'Private 1:1 Session | 120 mins': '#8B7355',
-  'Breathe & Move': '#2E8B57',
-  'Corporate Wellness': '#4682B4',
+// Chip colours use only the WordPress palette: grey for online group classes, pink for in-person.
+type Chip = { bg: string; bar: string }
+const ONLINE: Chip = { bg: '#E9E8E2', bar: '#6A7382' }
+const IN_PERSON: Chip = { bg: '#EBCBBA', bar: '#2E3337' }
+const INACTIVE: Chip = { bg: '#F7F6F2', bar: '#DDDDDB' }
+
+function chipOf(event: { deliveryMode?: string }): Chip {
+  return event.deliveryMode === 'IN_PERSON' ? IN_PERSON : ONLINE
 }
 
-const IN_PERSON_COLOR = '#C4766E'
-
-function getClassColor(event: { title: string; color?: string | null; deliveryMode?: string }): string {
-  if (event.deliveryMode === 'IN_PERSON') return IN_PERSON_COLOR
-  return event.color || CLASS_COLORS[event.title] || '#4A6FA5'
-}
-
-// Legend: one entry per online class shown this month, plus "In Person Classes".
-function legendOf(events: { title: string; color?: string | null; deliveryMode?: string }[]): [string, string][] {
-  const online = events.filter(e => e.deliveryMode !== 'IN_PERSON')
-  const entries: [string, string][] = Object.entries(Object.fromEntries(online.map(e => [e.title, getClassColor(e)])))
-  if (events.some(e => e.deliveryMode === 'IN_PERSON')) entries.push(['In Person Classes', IN_PERSON_COLOR])
+function legendOf(events: { deliveryMode?: string }[]): [string, Chip][] {
+  const entries: [string, Chip][] = []
+  if (events.some(e => e.deliveryMode !== 'IN_PERSON')) entries.push(['Online Classes', ONLINE])
+  if (events.some(e => e.deliveryMode === 'IN_PERSON')) entries.push(['In Person Classes', IN_PERSON])
   return entries
 }
 
@@ -190,9 +180,9 @@ export function PublicCalendar() {
                   key={d}
                   className={`min-h-[100px] md:min-h-[130px] p-1.5 md:p-2 transition-colors ${
                     hasUpcoming
-                      ? 'bg-[#F9F8F6]'
+                      ? 'bg-card'
                       : isPastDay
-                      ? 'bg-muted/30'
+                      ? 'bg-background'
                       : 'bg-card'
                   }`}
                 >
@@ -213,7 +203,7 @@ export function PublicCalendar() {
                     {dayEvents.map((event, idx) => {
                       const eventPast = isClassPast(event.date, event.startTime, now)
                       const full = !eventPast && !!event.maxPlaces && event.bookingsCount >= event.maxPlaces
-                      const color = eventPast || full ? '#9CA3AF' : getClassColor(event)
+                      const chip = eventPast || full ? INACTIVE : chipOf(event)
                       return (
                         <button
                           key={`${event.id}-${idx}`}
@@ -222,11 +212,11 @@ export function PublicCalendar() {
                           title={eventPast ? 'This class has already taken place' : full ? 'This class is fully booked' : `Book ${event.title}`}
                           className={`w-full text-left rounded-md px-1.5 py-1 transition-all ${eventPast || full ? 'cursor-not-allowed opacity-60' : 'hover:shadow-md hover:-translate-y-0.5 cursor-pointer'}`}
                           style={{
-                            backgroundColor: color + '15',
-                            borderLeft: `3px solid ${color}`,
+                            backgroundColor: chip.bg,
+                            borderLeft: `3px solid ${chip.bar}`,
                           }}
                         >
-                          <span className="block text-[10px] md:text-xs font-semibold" style={{ color }}>
+                          <span className="block text-[10px] md:text-xs font-semibold text-foreground">
                             {event.startTime}–{event.endTime}
                           </span>
                           <span className={`block text-[10px] md:text-xs font-medium truncate leading-tight ${eventPast ? 'text-foreground/50 line-through' : 'text-foreground/80'}`}>
@@ -252,9 +242,9 @@ export function PublicCalendar() {
 
           {/* Legend */}
           <div className="mt-6 flex items-center gap-4 flex-wrap justify-center px-4">
-            {legendOf(events).map(([name, color]) => (
+            {legendOf(events).map(([name, chip]) => (
               <span key={name} className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                <span className="w-3 h-3 rounded-sm" style={{ backgroundColor: color }} />
+                <span className="w-3 h-3 rounded-sm" style={{ backgroundColor: chip.bg, borderLeft: `3px solid ${chip.bar}` }} />
                 {name}
               </span>
             ))}

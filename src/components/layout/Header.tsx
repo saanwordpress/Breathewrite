@@ -111,7 +111,7 @@ export function Header() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-[100] bg-[#F9F8F6] flex flex-col pt-6 px-6 overflow-y-auto"
+            className="fixed inset-0 z-[100] bg-card flex flex-col pt-6 px-6 overflow-y-auto"
           >
             <div className="flex items-center justify-between mb-12">
               <Logo />

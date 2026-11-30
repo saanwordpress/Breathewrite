@@ -107,7 +107,7 @@ export default async function OfferingDetailPage({ params }: { params: Promise<{
   const data = offeringsData[normalizedSlug] || offeringsData[normalizedSlug.replace('-mins', '')] || defaultData
 
   return (
-    <div className="bg-[#F9F8F6] min-h-screen font-sans text-foreground pb-24 lg:pb-0">
+    <div className="bg-card min-h-screen font-sans text-foreground pb-24 lg:pb-0">
       
       {/* Back Navigation */}
       <div className="container mx-auto px-6 pt-12 pb-6">
@@ -126,7 +126,7 @@ export default async function OfferingDetailPage({ params }: { params: Promise<{
           {/* Left: Emotional & Data */}
           <div className="space-y-10">
             <div className="space-y-4">
-              <span className="inline-block px-3 py-1 rounded-full bg-[#EBCBBA]/20 text-primary text-[10px] font-bold tracking-[0.2em] uppercase">
+              <span className="inline-block px-3 py-1 rounded-full bg-accent/20 text-primary text-[10px] font-bold tracking-[0.2em] uppercase">
                 {data.badge}
               </span>
               <h1 className="text-5xl md:text-6xl lg:text-7xl font-heading text-primary leading-none tracking-tight">
@@ -172,7 +172,7 @@ export default async function OfferingDetailPage({ params }: { params: Promise<{
               <Button asChild size="lg" className="rounded-full px-8 py-7 text-lg shadow-xl hover:-translate-y-1 transition-transform w-full sm:w-auto">
                 <Link href={`/calendar`}>Book Your Session</Link>
               </Button>
-              <Button asChild variant="outline" size="lg" className="rounded-full px-8 py-7 text-lg bg-transparent border-primary/20 text-primary hover:bg-primary/5 hover:border-primary/40 transition-colors w-full sm:w-auto">
+              <Button asChild variant="outline" size="lg" className="rounded-full px-8 py-7 text-lg bg-transparent border-primary/20 text-primary hover:bg-muted hover:border-primary/40 transition-colors w-full sm:w-auto">
                 <Link href="/membership">Explore Membership</Link>
               </Button>
             </div>
@@ -209,7 +209,7 @@ export default async function OfferingDetailPage({ params }: { params: Promise<{
             {/* 1. Who this is for */}
             <div className="space-y-8">
               <h2 className="text-3xl font-heading text-primary">Who this is for</h2>
-              <div className="bg-white rounded-3xl p-8 md:p-10 shadow-sm border border-border/40">
+              <div className="bg-card rounded-3xl p-8 md:p-10 shadow-sm border border-border/40">
                 <p className="text-lg font-medium text-primary mb-6">Perfect if you:</p>
                 <ul className="space-y-5">
                   {[
@@ -220,7 +220,7 @@ export default async function OfferingDetailPage({ params }: { params: Promise<{
                     'Want creative clarity and inner connection'
                   ].map((item, i) => (
                     <li key={i} className="flex items-start gap-4 text-muted-foreground group">
-                      <div className="mt-1 flex-shrink-0 bg-[#EBCBBA]/20 rounded-full p-1 group-hover:bg-[#EBCBBA] transition-colors duration-300">
+                      <div className="mt-1 flex-shrink-0 bg-accent/20 rounded-full p-1 group-hover:bg-accent transition-colors duration-300">
                         <CheckCircle2 className="w-4 h-4 text-[#EBCBBA] group-hover:text-white" />
                       </div>
                       <span className="text-lg font-light leading-snug">{item}</span>
@@ -240,11 +240,11 @@ export default async function OfferingDetailPage({ params }: { params: Promise<{
                   { step: '03', title: 'Integration', desc: 'Rest with calming music.', icon: Sparkles },
                   { step: '04', title: 'Grounding', desc: 'Close out feeling lighter.', icon: Heart },
                 ].map((item, i) => (
-                  <div key={i} className="bg-white rounded-3xl p-6 border border-border/40 shadow-sm relative overflow-hidden group hover:shadow-md transition-shadow">
+                  <div key={i} className="bg-card rounded-3xl p-6 border border-border/40 shadow-sm relative overflow-hidden group hover:shadow-md transition-shadow">
                     <span className="absolute top-6 right-6 text-5xl font-heading text-muted-foreground/5 opacity-50 group-hover:text-[#EBCBBA]/10 transition-colors">
                       {item.step}
                     </span>
-                    <div className="w-12 h-12 rounded-2xl bg-[#F9F8F6] flex items-center justify-center text-primary mb-6 relative z-10">
+                    <div className="w-12 h-12 rounded-2xl bg-card flex items-center justify-center text-primary mb-6 relative z-10">
                       <item.icon className="w-6 h-6 text-[#EBCBBA]" />
                     </div>
                     <h3 className="text-xl font-heading text-primary mb-2 relative z-10">{item.title}</h3>
@@ -265,7 +265,7 @@ export default async function OfferingDetailPage({ params }: { params: Promise<{
                   { text: 'Guided Experience', icon: Sparkles },
                   { text: 'Calming Music', icon: Heart },
                 ].map((highlight, idx) => (
-                  <div key={idx} className="flex items-center gap-3 bg-white border border-border/60 px-5 py-3 rounded-full shadow-sm">
+                  <div key={idx} className="flex items-center gap-3 bg-card border border-border/60 px-5 py-3 rounded-full shadow-sm">
                     <highlight.icon className="w-4 h-4 text-[#EBCBBA]" />
                     <span className="text-sm font-medium text-primary">{highlight.text}</span>
                   </div>
@@ -275,8 +275,8 @@ export default async function OfferingDetailPage({ params }: { params: Promise<{
 
             {/* 4. Trust Section (Rich Testimonial) */}
             <div className="space-y-8">
-              <div className="bg-white rounded-[2rem] p-8 md:p-12 shadow-sm border border-border/40 relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-64 h-64 bg-[#EBCBBA]/5 rounded-bl-full -z-0"></div>
+              <div className="bg-card rounded-[2rem] p-8 md:p-12 shadow-sm border border-border/40 relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-64 h-64 bg-accent/5 rounded-bl-full -z-0"></div>
                 <div className="relative z-10">
                   <div className="flex text-[#EBCBBA] mb-6">
                     {[...Array(5)].map((_, i) => <Star key={i} className="w-6 h-6 fill-current" />)}
@@ -309,29 +309,29 @@ export default async function OfferingDetailPage({ params }: { params: Promise<{
             {/* 5. Booking Flow Preview */}
             <div className="space-y-8">
               <h2 className="text-3xl font-heading text-primary">How it works</h2>
-              <div className="bg-white rounded-[2rem] p-8 md:p-12 shadow-sm border border-border/40 flex flex-col md:flex-row items-center justify-between gap-8 md:gap-4 relative">
+              <div className="bg-card rounded-[2rem] p-8 md:p-12 shadow-sm border border-border/40 flex flex-col md:flex-row items-center justify-between gap-8 md:gap-4 relative">
                 
                 {/* Connecting Line (Desktop) */}
                 <div className="hidden md:block absolute top-1/2 left-[15%] right-[15%] h-px bg-border/60 -translate-y-1/2 z-0"></div>
 
-                <div className="flex flex-col items-center text-center relative z-10 bg-white px-4">
-                  <div className="w-16 h-16 rounded-full bg-[#F9F8F6] border border-border flex items-center justify-center mb-4 text-primary">
+                <div className="flex flex-col items-center text-center relative z-10 bg-card px-4">
+                  <div className="w-16 h-16 rounded-full bg-card border border-border flex items-center justify-center mb-4 text-primary">
                     <Calendar className="w-6 h-6 text-[#EBCBBA]" />
                   </div>
                   <h4 className="text-lg font-medium text-primary mb-1">Choose Date</h4>
                   <p className="text-sm font-light text-muted-foreground">Pick a time that suits you.</p>
                 </div>
                 
-                <div className="flex flex-col items-center text-center relative z-10 bg-white px-4">
-                  <div className="w-16 h-16 rounded-full bg-[#F9F8F6] border border-border flex items-center justify-center mb-4 text-primary">
+                <div className="flex flex-col items-center text-center relative z-10 bg-card px-4">
+                  <div className="w-16 h-16 rounded-full bg-card border border-border flex items-center justify-center mb-4 text-primary">
                     <ShieldCheck className="w-6 h-6 text-[#EBCBBA]" />
                   </div>
                   <h4 className="text-lg font-medium text-primary mb-1">Complete Payment</h4>
                   <p className="text-sm font-light text-muted-foreground">Secure & instant confirmation.</p>
                 </div>
 
-                <div className="flex flex-col items-center text-center relative z-10 bg-white px-4">
-                  <div className="w-16 h-16 rounded-full bg-[#F9F8F6] border border-border flex items-center justify-center mb-4 text-primary">
+                <div className="flex flex-col items-center text-center relative z-10 bg-card px-4">
+                  <div className="w-16 h-16 rounded-full bg-card border border-border flex items-center justify-center mb-4 text-primary">
                     <Zap className="w-6 h-6 text-[#EBCBBA]" />
                   </div>
                   <h4 className="text-lg font-medium text-primary mb-1">Join Session</h4>
@@ -353,12 +353,12 @@ export default async function OfferingDetailPage({ params }: { params: Promise<{
             <div className="sticky top-32 space-y-8 pb-24">
               
               {/* Main Booking Card */}
-              <div className="bg-white rounded-[2rem] p-8 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.05)] border border-border/60">
+              <div className="bg-card rounded-[2rem] p-8 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.05)] border border-border/60">
                 <div className="space-y-6 mb-8">
                   <div className="flex items-baseline justify-between">
                     <span className="text-5xl font-heading text-primary">{data.price}</span>
                   </div>
-                  <div className="flex items-center gap-2 text-sm font-medium text-[#EBCBBA] bg-[#EBCBBA]/10 px-4 py-2 rounded-lg">
+                  <div className="flex items-center gap-2 text-sm font-medium text-[#EBCBBA] bg-accent/10 px-4 py-2 rounded-lg">
                     <Calendar className="w-4 h-4" /> Next available session: This Week
                   </div>
                 </div>
@@ -389,7 +389,7 @@ export default async function OfferingDetailPage({ params }: { params: Promise<{
               </div>
 
               {/* Membership Upsell Card */}
-              <div className="bg-[#1C1C1C] text-white rounded-[2rem] p-8 shadow-2xl relative overflow-hidden">
+              <div className="bg-primary text-white rounded-[2rem] p-8 shadow-2xl relative overflow-hidden">
                 <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-bl-full"></div>
                 <div className="inline-block px-3 py-1 rounded-full bg-white/10 text-white text-[10px] font-bold tracking-widest uppercase mb-6">
                   Best Value
@@ -403,7 +403,7 @@ export default async function OfferingDetailPage({ params }: { params: Promise<{
                     </li>
                   ))}
                 </ul>
-                <Button asChild variant="outline" className="w-full rounded-full py-6 bg-white text-black border-transparent hover:bg-white/90">
+                <Button asChild variant="outline" className="w-full rounded-full py-6 bg-card text-black border-transparent hover:bg-white/90">
                   <Link href="/membership">Explore Membership</Link>
                 </Button>
               </div>
@@ -414,7 +414,7 @@ export default async function OfferingDetailPage({ params }: { params: Promise<{
       </section>
 
       {/* FINAL FULL-WIDTH CTA (DESKTOP) */}
-      <section className="hidden xl:flex bg-white py-32 border-t border-border/50 items-center justify-center text-center">
+      <section className="hidden xl:flex bg-card py-32 border-t border-border/50 items-center justify-center text-center">
         <div className="container max-w-3xl mx-auto px-6 space-y-8">
           <h2 className="text-5xl font-heading text-primary">Ready to Begin?</h2>
           <p className="text-xl font-light text-muted-foreground">Take your first step toward calm, clarity and connection.</p>

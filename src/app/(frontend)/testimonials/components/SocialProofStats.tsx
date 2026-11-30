@@ -11,7 +11,7 @@ const STATS = [
 
 export function SocialProofStats() {
   return (
-    <section className="py-20 border-y border-border/40 bg-card/50">
+    <section className="py-20 border-y border-border/40 bg-card">
       <div className="container mx-auto px-6 md:px-12">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-12 md:gap-8">
           {STATS.map((stat, idx) => (

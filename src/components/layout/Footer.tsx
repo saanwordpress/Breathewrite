@@ -51,7 +51,7 @@ function NewsletterForm() {
           onChange={e => setEmail(e.target.value)}
           placeholder="Your email"
           aria-label="Your email"
-          className="flex-1 h-14 rounded-lg border border-border bg-white px-5 text-base font-light focus:outline-none focus:ring-2 focus:ring-accent"
+          className="flex-1 h-14 rounded-lg border border-border bg-card px-5 text-base font-light focus:outline-none focus:ring-2 focus:ring-accent"
         />
         <button
           type="submit"
@@ -62,7 +62,7 @@ function NewsletterForm() {
         </button>
       </div>
       {result && (
-        <p className={`mt-3 text-sm font-light ${result.ok ? 'text-[#5B8260]' : 'text-destructive'}`}>{result.message}</p>
+        <p className={`mt-3 text-sm font-light ${result.ok ? 'text-[#6A7382]' : 'text-destructive'}`}>{result.message}</p>
       )}
     </form>
   )
