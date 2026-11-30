@@ -8,6 +8,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Menu, X } from 'lucide-react'
 import { buttonVariants } from '../ui/button'
 import { PINK_BUTTON } from '@/lib/ui-classes'
+import { cn } from '@/lib/utils'
 
 const NAV_LINKS = [
   { name: 'Calendar', href: '/calendar' },
@@ -87,7 +88,7 @@ export function Header() {
           <Link href="/dashboard" className="whitespace-nowrap text-primary/85 hover:text-secondary transition-colors">
             Member Login
           </Link>
-          <Link href="/calendar" className={buttonVariants({ className: PINK_BUTTON })}>
+          <Link href="/calendar" className={cn(buttonVariants(), PINK_BUTTON)}>
             Book Now
           </Link>
         </div>
@@ -139,7 +140,7 @@ export function Header() {
               <Link href="/login?as=admin" className="text-xl font-heading text-primary">
                 Admin Login
               </Link>
-              <Link href="/calendar" className={buttonVariants({ className: `${PINK_BUTTON} w-full py-6 text-lg mt-4` })}>
+              <Link href="/calendar" className={cn(buttonVariants(), PINK_BUTTON, 'w-full py-6 text-lg mt-4')}>
                 Book Now
               </Link>
             </nav>
