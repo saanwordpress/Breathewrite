@@ -25,5 +25,5 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   // Skip static files, the maintenance page itself, payment webhooks and system/cron endpoints.
-  matcher: ['/((?!_next/|brand/|fonts/|favicon\.ico|maintenance|api/webhooks|api/keep-alive|api/health|api/setup).*)'],
+  matcher: ['/((?!_next/|brand/|fonts/|favicon\.ico|icon\.png|apple-icon\.png|maintenance|api/webhooks|api/keep-alive|api/health|api/setup).*)'],
 }
