@@ -114,23 +114,27 @@ export async function sendPackageEmails({ customerEmail, customerName, pkg, vali
       from: senderAddress(),
       to: [customerEmail],
       replyTo: adminEmail,
-      subject: `Your ${pkg.name} package is ready`,
+      subject: pkg.kind === 'private' ? `Your private session: ${pkg.name}` : pkg.kind === 'course' ? `Your place on ${pkg.name}` : `Your ${pkg.name} package is ready`,
       html: `<div style="font-family:Georgia,serif;max-width:560px;margin:auto;color:#2b2b2b;line-height:1.6">
 <h2 style="font-weight:normal">Thank you, ${esc(customerName)}</h2>
-<p>Your <strong>${esc(pkg.name)}</strong> package is active: ${esc(pkg.summary)}.</p>
-<p>You have <strong>${what}</strong> to use on or before <strong>${esc(validUntil)}</strong>.</p>
-${pkg.isGift
+${pkg.kind === 'private'
+  ? `<p>Thank you for booking <strong>${esc(pkg.name)}</strong>. Rosalind will email you shortly to schedule a time that suits you.</p>`
+  : pkg.kind === 'course'
+  ? `<p>Your place on <strong>${esc(pkg.name)}</strong> is confirmed: ${esc(pkg.summary)}. Rosalind will be in touch with everything you need before the course begins.</p>`
+  : `<p>Your <strong>${esc(pkg.name)}</strong> package is active: ${esc(pkg.summary)}.</p>
+<p>You have <strong>${what}</strong> to use on or before <strong>${esc(validUntil)}</strong>.</p>`}
+${pkg.kind ? '' : pkg.isGift
   ? `<p>To arrange your private sessions, simply email Rosalind at <a href="mailto:rosalind@breathewrite.co.uk">rosalind@breathewrite.co.uk</a> and she will find times that suit you.</p>`
   : `<p>To book, log in and choose a class on the calendar. Your pass is applied automatically, so there is nothing to pay.</p>`}
 ${pkg.note ? `<p><em>${esc(pkg.note)}.</em></p>` : ''}
-${pkg.isGift ? '' : `<p><a href="${site}/calendar" style="background:#EBCBBA;color:#2E3337;padding:12px 22px;border-radius:999px;text-decoration:none">Book a session</a></p>`}
+${pkg.isGift || pkg.kind ? '' : `<p><a href="${site}/calendar" style="background:#EBCBBA;color:#2E3337;padding:12px 22px;border-radius:999px;text-decoration:none">Book a session</a></p>`}
 <p style="color:#777;font-size:13px">Breathe Write</p></div>`,
     }),
     resend.emails.send({
       from: senderAddress(),
       to: [adminEmail],
-      subject: `New package: ${pkg.name} – ${customerName}`,
-      text: `${customerName} <${customerEmail}> bought ${pkg.name} (${pkg.summary}) for £${pkg.price.toFixed(2)}. Valid until ${validUntil}.`,
+      subject: `${pkg.kind === 'private' ? 'New private session' : pkg.kind === 'course' ? 'New course booking' : 'New package'}: ${pkg.name} – ${customerName}`,
+      text: `${customerName} <${customerEmail}> bought ${pkg.name} (${pkg.summary}).${pkg.kind === 'private' ? ' Please email them to schedule a time.' : pkg.kind ? '' : ` Valid until ${validUntil}.`}`,
     }),
   ])
   results.forEach(r => {

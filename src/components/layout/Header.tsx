@@ -22,9 +22,9 @@ const NAV_LINKS = [
 
 function Logo({ className = '' }: { className?: string }) {
   return (
-    <Link href="/calendar" aria-label="Breathe Write" className={`block shrink-0 ${className}`}>
+    <a href="https://breathewrite.co.uk" aria-label="Breathe Write home page" className={`block shrink-0 ${className}`}>
       <Image src="/brand/bw-logo.png" alt="Breathe Write" width={2265} height={437} priority className="h-8 xl:h-9 w-auto" />
-    </Link>
+    </a>
   )
 }
 

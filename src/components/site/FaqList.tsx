@@ -47,7 +47,7 @@ export function FaqList({ items, defaultOpen = null }: { items: Faq[]; defaultOp
               className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
             >
               <div className="overflow-hidden">
-                <div className="space-y-3 px-6 pb-7 pr-16 md:px-9 md:pr-24">
+                <div className="space-y-3 px-6 pb-7 md:px-9">
                   {lines.map(line => (
                     <p key={line} className="font-light leading-relaxed text-primary/80">{line}</p>
                   ))}

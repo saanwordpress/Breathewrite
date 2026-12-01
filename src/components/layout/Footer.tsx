@@ -93,11 +93,11 @@ export function Footer() {
       {/* Grey footer */}
       <section className="bg-secondary text-white">
         <div className="container mx-auto px-6 md:px-12 pt-16 pb-12 text-center">
-          <Link href="/calendar" aria-label="Breathe Write" className="inline-block">
+          <a href={WP} aria-label="Breathe Write home page" className="inline-block">
             <Image src="/brand/bw-logo-portrait.png" alt="Breathe Write" width={1014} height={432} className="h-28 md:h-32 w-auto mx-auto" />
-          </Link>
+          </a>
           <p className="mt-6 text-base font-light text-white/85 max-w-xl mx-auto">
-            Just Breath. Return to yourself. Reconnect with your intuition. Awaken your creativity.
+            Return to yourself. Reconnect with your intuition. Awaken your creativity.
           </p>
         </div>
 
@@ -126,15 +126,16 @@ export function Footer() {
             <p className="text-accent">Breathewrite {new Date().getFullYear()}</p>
           </div>
 
-          <div className="space-y-5">
+          <div className="space-y-5 md:text-center">
             <h3 className="text-3xl text-white">Contact</h3>
             <a href={`mailto:${CONTACT_EMAIL}`} className="block text-white/90 underline underline-offset-4 hover:text-accent">{CONTACT_EMAIL}</a>
             <a href={WHATSAPP_URL} target="_blank" rel="noreferrer" className="block text-white/90 underline underline-offset-4 hover:text-accent">WhatsApp {WHATSAPP}</a>
           </div>
 
-          <div className="space-y-5">
+          <div className="space-y-5 md:text-right">
             <h3 className="text-3xl text-white">Explore</h3>
             <ul className="space-y-2 text-white/90">
+              <li><a href={WP} className="hover:text-accent">Breathe Write Home</a></li>
               <li><Link href="/calendar" className="hover:text-accent">Calendar</Link></li>
               <li><Link href="/membership" className="hover:text-accent">Membership</Link></li>
               <li><Link href="/packages" className="hover:text-accent">Passes &amp; Gifts</Link></li>

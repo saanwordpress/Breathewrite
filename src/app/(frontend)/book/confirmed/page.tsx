@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { getPackage } from '@/lib/packages'
 import { CheckCircle2, Video } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { confirmPayment } from '@/lib/bookings'
@@ -75,16 +76,23 @@ export default async function BookingConfirmedPage({
       )
     }
     if (result.type === 'package') {
+      const def = result.pkg ? getPackage(result.pkg.slug) : undefined
+      const title = def?.kind === 'private' ? 'Your private session is booked' : def?.kind === 'course' ? 'Your place is confirmed' : 'Your package is ready'
       return (
-        <Shell title="Your package is ready">
+        <Shell title={title}>
           {result.pkg ? (
             <p className="text-foreground/70 font-light">
-              <strong className="font-medium">{result.pkg.name}</strong>:{' '}
-              {result.pkg.credits === null ? 'unlimited online group classes' : `${result.pkg.credits} sessions`} to use on or before {formatLongDate(result.pkg.validUntil)}.
-              Log in and book from the calendar; your package is applied automatically.
+              <strong className="font-medium">{result.pkg.name}</strong>
+              {def?.kind === 'private'
+                ? '. Rosalind will email you shortly to schedule a time that suits you.'
+                : def?.kind === 'course'
+                ? '. Rosalind will be in touch with everything you need before the course begins.'
+                : def?.isGift
+                ? `: ${result.pkg.credits} private sessions to use on or before ${formatLongDate(result.pkg.validUntil)}. Email Rosalind at rosalind@breathewrite.co.uk to arrange them.`
+                : <>: {result.pkg.credits === null ? 'unlimited online group classes' : `${result.pkg.credits} sessions`} to use on or before {formatLongDate(result.pkg.validUntil)}. Log in and book from the calendar; your package is applied automatically.</>}
             </p>
           ) : (
-            <p className="text-foreground/70 font-light">Your payment is confirmed. Your package will appear in your account in a moment.</p>
+            <p className="text-foreground/70 font-light">Your payment is confirmed. A confirmation email is on its way.</p>
           )}
           <Button asChild className="rounded-full px-8">
             <Link href="/dashboard">My Account</Link>

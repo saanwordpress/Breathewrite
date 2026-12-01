@@ -3,7 +3,9 @@
 import { redirect } from 'next/navigation'
 import { auth } from '@/auth'
 import { getAccount } from '@/lib/store'
-import { getPackage } from '@/lib/packages'
+import { getPackage, packagePagePath } from '@/lib/packages'
+import { countPurchases, discounted, privateDiscount } from '@/lib/package-store'
+import { getMembership } from '@/lib/bookings'
 import { createPayment, gbp, isMollieConfigured, updatePayment } from '@/lib/mollie'
 import { mollieWebhookUrl } from '@/lib/bookings'
 import { appBaseUrl } from '@/lib/url'
@@ -19,7 +21,20 @@ export async function buyPackage(slug: string): Promise<PackageCheckoutResult> {
   const role = (session?.user as { role?: string } | undefined)?.role
   if (role === 'ADMIN') return { error: 'You are logged in as admin. Log out and use a member account to buy a package.' }
   const account = session?.user?.id ? await getAccount(session.user.id) : null
-  if (!account?.email) redirect(`/signup?callbackUrl=${encodeURIComponent(`/packages?buy=${pkg.slug}`)}`)
+  const page = packagePagePath(pkg)
+  if (!account?.email) redirect(`/signup?callbackUrl=${encodeURIComponent(`${page}?buy=${pkg.slug}`)}`)
+
+  if (pkg.capacity && (await countPurchases(pkg.slug)) >= pkg.capacity) {
+    return { error: 'Sorry, this course is now fully booked. Please email rosalind@breathewrite.co.uk to join the waiting list.' }
+  }
+
+  // Members and Tribe pass holders get 20% off private sessions.
+  let price = pkg.price
+  if (pkg.kind === 'private') {
+    const membership = await getMembership(account.id)
+    const off = await privateDiscount(account.id, membership, { title: pkg.name, startTime: '', endTime: '', category: 'PRIVATE' }, new Date())
+    price = discounted(pkg.price, off)
+  }
 
   if (!isMollieConfigured()) {
     console.error('[PACKAGES] MOLLIE_API_KEY is not configured.')
@@ -30,10 +45,10 @@ export async function buyPackage(slug: string): Promise<PackageCheckoutResult> {
   let checkoutUrl: string | null = null
   try {
     const payment = await createPayment({
-      amount: gbp(pkg.price),
-      description: `Breathe Write ${pkg.name} package: ${pkg.summary}`,
+      amount: gbp(price),
+      description: `Breathe Write ${pkg.name}: ${pkg.summary}`,
       redirectUrl: `${baseUrl}/book/confirmed`,
-      cancelUrl: `${baseUrl}/packages?buy=${pkg.slug}&canceled=true`,
+      cancelUrl: `${baseUrl}${page}?buy=${pkg.slug}&canceled=true`,
       webhookUrl: mollieWebhookUrl(baseUrl),
       metadata: {
         type: 'package',

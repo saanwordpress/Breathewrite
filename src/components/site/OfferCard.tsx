@@ -7,7 +7,7 @@ export function mailto(subject: string) {
 }
 
 // Same card layout as the passes: title, short text, details, button at the bottom.
-export function OfferCard({ title, lines, note, cta, href }: { title: string; lines: string[]; note?: string; cta: string; href: string }) {
+export function OfferCard({ title, lines, note, cta, href }: { title: string; lines: string[]; note?: React.ReactNode; cta: string; href: string }) {
   return (
     <div className="flex h-full flex-col rounded-3xl border border-border bg-card p-7 shadow-sm">
       <h3 className="text-3xl text-primary">{title}</h3>
@@ -29,13 +29,35 @@ export function OfferCard({ title, lines, note, cta, href }: { title: string; li
   )
 }
 
+// Page banner: identical height on every page (laptop and mobile), text centred inside it.
 export function PageHero({ title, intro }: { title: string; intro?: React.ReactNode }) {
   return (
-    <section className="bg-sand py-20 text-center">
+    <section className="flex min-h-[460px] items-center bg-sand py-12 text-center md:min-h-[400px]">
       <div className="container mx-auto max-w-3xl px-6 md:px-12">
-        <h1 className="mb-6 text-5xl text-primary md:text-6xl">{title}</h1>
-        {intro && <div className="text-lg font-light leading-relaxed text-primary/85">{intro}</div>}
+        <h1 className="mb-5 text-5xl text-primary md:text-6xl">{title}</h1>
+        {intro && <div className="space-y-2 text-lg font-light leading-relaxed text-primary/85">{intro}</div>}
       </div>
     </section>
+  )
+}
+
+// Section heading with a round icon, as used on Passes & Gifts.
+export function SectionTitle({ icon, title, intro, center }: { icon: React.ReactNode; title: string; intro?: React.ReactNode; center?: boolean }) {
+  return (
+    <div className={`mb-8 mt-16 ${center ? 'text-center' : ''}`}>
+      <h2 className={`flex items-center gap-3 text-4xl text-primary ${center ? 'justify-center' : ''}`}>
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent text-primary">{icon}</span>
+        {title}
+      </h2>
+      {intro && <div className={`mt-3 max-w-2xl text-base font-light text-primary/80 ${center ? 'mx-auto' : ''}`}>{intro}</div>}
+    </div>
+  )
+}
+
+export function ContraLink({ label = 'Contraindications apply' }: { label?: string }) {
+  return (
+    <a href="https://breathewrite.co.uk/contraindications/" target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-primary">
+      {label}
+    </a>
   )
 }

@@ -4,6 +4,7 @@ import { Check } from 'lucide-react'
 import { MEMBERSHIP_PERKS, MEMBERSHIP_PRICE_GBP } from '@/lib/membership'
 import { PINK_BUTTON } from '@/lib/ui-classes'
 import { FaqList, type Faq } from '@/components/site/FaqList'
+import { PageHero } from '@/components/site/OfferCard'
 
 const FEATURES = [...MEMBERSHIP_PERKS, 'Flexible monthly membership. Cancel anytime']
 
@@ -27,18 +28,15 @@ const FAQS: Faq[] = [
 export default function MembershipPage() {
   return (
     <div className="flex flex-col w-full bg-background pb-24">
-      <section className="bg-sand py-20 text-center">
-        <div className="container mx-auto px-6 md:px-12 max-w-3xl space-y-4">
-          <h1 className="text-5xl md:text-6xl text-primary mb-6">The Breathe Write Membership</h1>
-          <p className="text-lg font-light leading-relaxed text-primary/85">
-            Commit to your practice, deepen your connection to your breath and nurture your creativity.
-          </p>
-          <p className="text-lg font-light leading-relaxed text-primary/85">
-            Enjoy unlimited live online group sessions each month, with 20% off private sessions and online courses.
-          </p>
-          <p className="text-lg text-primary">No minimum commitment. Cancel anytime.</p>
-        </div>
-      </section>
+      <PageHero
+        title="The Breathe Write Membership"
+        intro={
+          <>
+            <p>Commit to your practice, deepen your connection to your breath and nurture your creativity. Enjoy unlimited live online group sessions each month, with 20% off private sessions and online courses.</p>
+            <p className="text-primary">No minimum commitment. Cancel anytime.</p>
+          </>
+        }
+      />
 
       <section className="py-16">
         <div className="container mx-auto px-6 md:px-12 max-w-xl">

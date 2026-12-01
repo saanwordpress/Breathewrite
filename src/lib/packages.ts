@@ -12,17 +12,20 @@ export type PackageDef = {
   privateDiscount?: number // e.g. 0.2 = 20% off private sessions while valid
   note?: string
   isGift?: boolean // private-session gifts: sessions are arranged with Rosalind by email
+  kind?: 'private' | 'course' // sold on /private-classes or /courses instead of /packages
+  capacity?: number // stop selling after this many purchases (courses)
+  classSlug?: string // the admin class a private session is for
 }
 
 const CONTRA = 'Contraindications apply'
 
 export const PACKAGES: PackageDef[] = [
   // Breathwork passes (group sessions)
-  { slug: 'origen', name: 'Origen', summary: '3 x 60 min Breathe & Flow', price: 40, validMonths: 3, credits: 3, classSlugs: ['breathe-flow'] },
-  { slug: 'chrysalis', name: 'Chrysalis', summary: '3 x 120 min Neurodynamic', price: 65, validMonths: 3, credits: 3, classSlugs: ['neurodynamic'], note: CONTRA },
-  { slug: 'quill', name: 'Scribe', summary: '2 x 120 min Breathe & Write', price: 65, validMonths: 3, credits: 2, classSlugs: ['breathe-write'] },
-  { slug: 'revive', name: 'Rise', summary: '3 x 60 min Breathe & Flow', price: 65, validMonths: 3, credits: 3, classSlugs: ['breathe-flow'] },
-  { slug: 'imago', name: 'Imago', summary: '3 x 120 min Neurodynamic', price: 115, validMonths: 3, credits: 3, classSlugs: ['neurodynamic'], note: CONTRA },
+  { slug: 'origen', name: 'Origen', summary: '3 x 60 min Breathe & Flow sessions', price: 40, validMonths: 3, credits: 3, classSlugs: ['breathe-flow'] },
+  { slug: 'chrysalis', name: 'Chrysalis', summary: '3 x 120 min Neurodynamic sessions', price: 65, validMonths: 3, credits: 3, classSlugs: ['neurodynamic'], note: CONTRA },
+  { slug: 'quill', name: 'Scribe', summary: '2 x 120 min Breathe & Write sessions', price: 65, validMonths: 3, credits: 2, classSlugs: ['breathe-write'] },
+  { slug: 'revive', name: 'Rise', summary: '3 x 60 min Breathe & Flow sessions', price: 65, validMonths: 3, credits: 3, classSlugs: ['breathe-flow'] },
+  { slug: 'imago', name: 'Imago', summary: '3 x 120 min Neurodynamic sessions', price: 115, validMonths: 3, credits: 3, classSlugs: ['neurodynamic'], note: CONTRA },
   // Unlimited passes
   { slug: 'tribe', name: 'Tribe', summary: 'Unlimited group online sessions & 20% off private sessions', price: 85, validMonths: 1, credits: null, privateDiscount: 0.2, note: CONTRA },
   { slug: 'tribe-gold', name: 'Tribe Gold', summary: 'Unlimited group online sessions & 20% off private sessions', price: 230, validMonths: 3, credits: null, privateDiscount: 0.2, note: CONTRA },
@@ -31,7 +34,22 @@ export const PACKAGES: PackageDef[] = [
   { slug: 'gift-breathe-flow', name: 'Breathe & Flow Gift', summary: '3 x Private Breathe & Flow Sessions', price: 180, validMonths: 3, credits: 3, classSlugs: ['private-breathe-flow'], isGift: true },
   { slug: 'gift-neurodynamic', name: 'Neurodynamic Gift', summary: '3 x Private Neurodynamic Breathwork Sessions', price: 300, validMonths: 3, credits: 3, classSlugs: ['private-neurodynamic'], note: CONTRA, isGift: true },
   { slug: 'the-ceo', name: 'The CEO', summary: '5 x Private 20 min Breathe & Go Sessions', price: 150, validMonths: 3, credits: 5, classSlugs: ['private-ceo'], isGift: true },
+  // Private sessions (one session each; Rosalind emails to schedule a time)
+  { slug: 'private-breathe-flow-1', name: 'Private 1:1 | 90 mins | Breathe & Flow', summary: '1 x Private 90 min Breathe & Flow session', price: 75, validMonths: 3, credits: 1, classSlug: 'private-breathe-flow', kind: 'private' },
+  { slug: 'private-neurodynamic-1', name: 'Private 1:1 | 120 mins | Neurodynamic Breathwork', summary: '1 x Private 120 min Neurodynamic Breathwork session', price: 125, validMonths: 3, credits: 1, classSlug: 'private-neurodynamic', note: CONTRA, kind: 'private' },
+  { slug: 'private-breathe-scribe-1', name: 'Private 1:1 | 120 mins | Breathe & Scribe', summary: '1 x Private 120 min Breathe & Scribe session', price: 125, validMonths: 3, credits: 1, classSlug: 'private-breathe-scribe', kind: 'private' },
+  { slug: 'private-ceo-1', name: 'Private 1:1 | 20 mins | The CEO', summary: '1 x Private 20 min CEO session', price: 35, validMonths: 3, credits: 1, classSlug: 'private-ceo', kind: 'private' },
+  { slug: 'couples-breathe-flow-1', name: 'Couples | 90 mins | Breathe & Flow', summary: '1 x Couples 90 min Breathe & Flow session', price: 95, validMonths: 3, credits: 1, classSlug: 'couples-breathe-flow', kind: 'private' },
+  // Courses
+  { slug: 'heartistry-2027-01', name: 'Heartistry online: Breathe. Flow. Create', summary: '8 week online course starting 7 January 2027', price: 275, validMonths: 4, credits: null, kind: 'course', capacity: 15 },
 ]
+
+export const CONTRAINDICATIONS_URL = 'https://breathewrite.co.uk/contraindications/'
+
+// Where each kind of purchase is sold (used for cancel/return links).
+export function packagePagePath(p: PackageDef): string {
+  return p.kind === 'private' ? '/private-classes' : p.kind === 'course' ? '/courses' : '/packages'
+}
 
 export function getPackage(slug: string): PackageDef | undefined {
   return PACKAGES.find(p => p.slug === slug)
@@ -64,6 +82,7 @@ export function isOnlineGroupClass(c: ClassInfo): boolean {
 }
 
 export function packageCoversClass(p: PackageDef, c: ClassInfo): boolean {
+  if (p.kind) return false // private sessions and courses are arranged with Rosalind, not booked on the calendar
   if (p.credits === null) return isOnlineGroupClass(c)
   return !!c.classSlug && !!p.classSlugs?.includes(c.classSlug)
 }

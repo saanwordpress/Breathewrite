@@ -1,26 +1,59 @@
-import { OfferCard, PageHero, ROSALIND, mailto } from '@/components/site/OfferCard'
+import Image from 'next/image'
+import { PACKAGES } from '@/lib/packages'
+import { countPurchases } from '@/lib/package-store'
+import { PageHero, ROSALIND } from '@/components/site/OfferCard'
+import { BuyPackageButton } from '../packages/BuyPackageButton'
 
+export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Courses | Breathe Write' }
 
-export default function CoursesPage() {
+export default async function CoursesPage({ searchParams }: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }) {
+  const sp = await searchParams
+  const course = PACKAGES.find(p => p.kind === 'course')!
+  const sold = await countPurchases(course.slug)
+  const full = !!course.capacity && sold >= course.capacity
+  const contact = <a href={`mailto:${ROSALIND}`} className="underline underline-offset-4">{ROSALIND}</a>
+
   return (
     <div className="flex w-full flex-col bg-background pb-24">
-      <PageHero title="Courses" />
-      <div className="container mx-auto mt-16 max-w-6xl px-6 md:px-12">
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          <OfferCard
-            title="Heartistry online: Breathe. Flow. Create"
-            lines={[
-              'An 8 week online creative pilgrimage incorporating breathwork, meditation and creative activation exercises.',
-              '£275 - 12 places only',
-              'Next Course Start Date 07.01.27',
-            ]}
-            cta="Contact Rosalind"
-            href={mailto('Heartistry online course')}
-          />
+      <PageHero
+        title="Courses"
+        intro={
+          <>
+            <p>Throughout the year, we offer a range of online courses exploring creativity and writing through breathwork.</p>
+            <p>Discover what&rsquo;s coming up below. For further information, please contact Rosalind at {contact}</p>
+          </>
+        }
+      />
+      <div className="container mx-auto mt-16 flex max-w-6xl flex-col items-center px-6 md:px-12">
+        {sp.canceled === 'true' && (
+          <p className="mb-8 rounded-2xl border border-border bg-muted p-4 text-sm">Payment was cancelled and you have not been charged.</p>
+        )}
+        <Image
+          src="/brand/heartistry-flyer.jpg"
+          alt="Heartistry: Breathe, Flow, Create. An 8-week online creative pilgrimage. Next course starting 07.01.27, £275, 15 spaces available."
+          width={900}
+          height={1273}
+          className="h-auto w-full max-w-md rounded-3xl shadow-sm"
+          priority
+        />
+        <div className="mt-8 flex w-full max-w-md flex-col rounded-3xl border border-border bg-card p-7 text-center shadow-sm">
+          <h3 className="text-3xl text-primary">Heartistry online: Breathe. Flow. Create</h3>
+          <div className="mt-3 space-y-2 text-base font-light leading-relaxed text-primary/85">
+            <p>An 8 week online creative pilgrimage incorporating breathwork, meditation and creative activation exercises.</p>
+            <p>Next Course Start Date 07.01.27</p>
+            <p>{course.capacity} places only</p>
+          </div>
+          <div className="mt-6">
+            {full ? (
+              <p className="rounded-full border border-border py-3 text-sm text-muted-foreground">Fully booked</p>
+            ) : (
+              <BuyPackageButton slug={course.slug} highlight={sp.buy === course.slug} label={`£${course.price}`} />
+            )}
+          </div>
         </div>
-        <p className="mt-10 max-w-2xl text-base font-light text-primary/85">
-          Contact Rosalind on <a href={`mailto:${ROSALIND}`} className="underline underline-offset-4">{ROSALIND}</a> for more information and course dates. Possible to buy as a gift!
+        <p className="mt-10 max-w-2xl text-center text-base font-light text-primary/85">
+          Contact Rosalind on {contact} for more information and course dates. Possible to buy as a gift!
         </p>
       </div>
     </div>

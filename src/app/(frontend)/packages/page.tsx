@@ -5,6 +5,7 @@ import { listActivePackages } from '@/lib/package-store'
 import { PACKAGES, type PackageDef } from '@/lib/packages'
 import { formatLongDate } from '@/lib/time'
 import { BuyPackageButton } from './BuyPackageButton'
+import { ContraLink, PageHero } from '@/components/site/OfferCard'
 
 export const dynamic = 'force-dynamic'
 
@@ -19,7 +20,7 @@ function PassCard({ p, highlight, verb }: { p: PackageDef; highlight: boolean; v
       <h3 className="text-3xl text-primary">{p.name}</h3>
       <p className="mt-3 min-h-[3.25rem] text-base font-light leading-relaxed text-primary/85">{p.summary}</p>
       <p className="mt-2 min-h-[1.5rem] text-sm font-light text-muted-foreground">
-        {p.note ? <>*{p.note}</> : null}
+        {p.note ? <>*<ContraLink label={p.note} /></> : null}
       </p>
       <div className="mt-auto pt-6">
         <BuyPackageButton slug={p.slug} highlight={highlight} label={`${verb} ${p.name} £${p.price}`} />
@@ -52,20 +53,16 @@ export default async function PackagesPage({
   const active = loggedIn ? await listActivePackages(session!.user!.id!) : []
   const chosen = typeof sp.buy === 'string' ? sp.buy : null
 
-  const passes = PACKAGES.filter(p => p.credits !== null && !p.isGift)
-  const unlimited = PACKAGES.filter(p => p.credits === null)
-  const gifts = PACKAGES.filter(p => p.isGift)
+  const passes = PACKAGES.filter(p => p.credits !== null && !p.isGift && !p.kind)
+  const unlimited = PACKAGES.filter(p => p.credits === null && !p.kind)
+  const gifts = PACKAGES.filter(p => p.isGift && !p.kind)
 
   return (
     <div className="flex w-full flex-col bg-background pb-24">
-      <section className="bg-sand py-20 text-center">
-        <div className="container mx-auto max-w-3xl px-6 md:px-12">
-          <h1 className="mb-6 text-5xl text-primary md:text-6xl">Breathe Write Passes</h1>
-          <p className="text-lg font-light leading-relaxed text-primary/85">
-            Enjoy savings on a series of group sessions and book directly through the calendar. Simply log in to your account and your package will be applied automatically when you book.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        title="Breathe Write Passes"
+        intro={<p>Enjoy savings on a series of group sessions and book directly through the calendar. Simply log in to your account and your package will be applied automatically when you book.</p>}
+      />
 
       <div className="container mx-auto max-w-6xl px-6 md:px-12">
         {sp.canceled === 'true' && (
@@ -109,13 +106,17 @@ export default async function PackagesPage({
         <SectionTitle
           icon={<Gift className="h-5 w-5" />}
           title="Gifts"
-          intro="Private sessions to give, or to treat yourself. After purchase, email Rosalind at rosalind@breathewrite.co.uk to arrange the sessions."
+          intro="Private sessions to give to a loved one, or to treat yourself. After buying your gift, email Rosalind at rosalind@breathewrite.co.uk to schedule the sessions."
         />
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {gifts.map(p => <PassCard key={p.slug} p={p} highlight={chosen === p.slug} verb="Buy" />)}
+        <div className="flex flex-wrap justify-center gap-6">
+          {gifts.map(p => (
+            <div key={p.slug} className="w-full md:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]">
+              <PassCard p={p} highlight={chosen === p.slug} verb="Buy" />
+            </div>
+          ))}
         </div>
 
-        <div className="mt-20 max-w-3xl space-y-6 rounded-3xl bg-muted p-8 md:p-10">
+        <div className="mx-auto mt-20 max-w-3xl space-y-6 rounded-3xl bg-muted p-8 md:p-10">
           <h2 className="text-4xl text-primary">How Your Pass Works</h2>
           <div>
             <h3 className="mb-1 font-sans text-base font-medium text-primary">Booking your sessions</h3>
@@ -135,7 +136,7 @@ export default async function PackagesPage({
               Each pass covers the session types specified in your chosen pass. Unlimited passes include all live online group sessions, with 20% off private sessions.
             </p>
           </div>
-          <p className="text-sm font-light text-muted-foreground">*Medical Contraindications apply</p>
+          <p className="text-sm font-light text-muted-foreground">*<ContraLink label="Medical Contraindications apply" /></p>
         </div>
       </div>
     </div>

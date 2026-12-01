@@ -32,11 +32,9 @@ function chipOf(event: { deliveryMode?: string }): Chip {
   return event.deliveryMode === 'IN_PERSON' ? IN_PERSON : ONLINE
 }
 
-function legendOf(events: { deliveryMode?: string }[]): [string, Chip][] {
-  const entries: [string, Chip][] = []
-  if (events.some(e => e.deliveryMode !== 'IN_PERSON')) entries.push(['Online Classes', ONLINE])
-  if (events.some(e => e.deliveryMode === 'IN_PERSON')) entries.push(['In Person Classes', IN_PERSON])
-  return entries
+function legendOf(): [string, Chip][] {
+  // Always show both, so visitors know what grey and pink mean even in a month with only one kind.
+  return [['Online Classes', ONLINE], ['In Person Classes', IN_PERSON]]
 }
 
 export function PublicCalendar() {
@@ -242,7 +240,7 @@ export function PublicCalendar() {
 
           {/* Legend */}
           <div className="mt-6 flex items-center gap-4 flex-wrap justify-center px-4">
-            {legendOf(events).map(([name, chip]) => (
+            {legendOf().map(([name, chip]) => (
               <span key={name} className="flex items-center gap-1.5 text-xs text-muted-foreground">
                 <span className="w-3 h-3 rounded-sm" style={{ backgroundColor: chip.bg, borderLeft: `3px solid ${chip.bar}` }} />
                 {name}

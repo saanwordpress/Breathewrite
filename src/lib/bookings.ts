@@ -269,7 +269,7 @@ export async function fulfillMolliePayment(payment: MolliePayment, baseUrl: stri
 export async function confirmPayment(
   paymentId: string,
   baseUrl: string
-): Promise<{ type: string; booking: BookingRecord | null; email: string; pkg: { name: string; credits: number | null; validUntil: string } | null } | null> {
+): Promise<{ type: string; booking: BookingRecord | null; email: string; pkg: { slug: string; name: string; credits: number | null; validUntil: string } | null } | null> {
   if (!isPaymentConfigured() || !/^tr_\w+$/.test(paymentId)) return null
   try {
     const payment = await getPayment(paymentId)
@@ -280,7 +280,7 @@ export async function confirmPayment(
       type: payment.status === 'paid' ? payment.metadata?.type ?? 'booking' : waiting ? 'pending' : 'failed',
       booking: await findBookingByPaymentId(payment.id),
       email: payment.metadata?.customerEmail || '',
-      pkg: pkgRow ? { name: pkgRow.packageName, credits: pkgRow.credits, validUntil: ymd(pkgRow.validUntil) } : null,
+      pkg: pkgRow ? { slug: pkgRow.packageSlug, name: pkgRow.packageName, credits: pkgRow.credits, validUntil: ymd(pkgRow.validUntil) } : null,
     }
   } catch (err) {
     console.error('[CHECKOUT] Could not confirm payment on return:', err)

@@ -28,7 +28,8 @@ export async function listActivePackages(userId: string, at = new Date()): Promi
     console.error('[PACKAGES] Could not read packages:', err)
     return []
   }
-  return rows.map(r => ({
+  // Private sessions and courses are arranged with Rosalind; they are not passes to show or apply.
+  return rows.filter(r => !getPackage(r.packageSlug)?.kind).map(r => ({
     id: r.id,
     slug: r.packageSlug,
     name: r.packageName,
@@ -124,4 +125,15 @@ export async function privateDiscount(userId: string | null, membership: Members
 
 export function discounted(price: number, discount: number): number {
   return Math.round(price * (1 - discount) * 100) / 100
+}
+
+// How many have been bought (used to cap course places).
+export async function countPurchases(slug: string): Promise<number> {
+  if (!prisma) return 0
+  try {
+    return await prisma.packagePurchase.count({ where: { packageSlug: slug } })
+  } catch (err) {
+    console.error('[PACKAGES] Could not count purchases:', err)
+    return 0
+  }
 }

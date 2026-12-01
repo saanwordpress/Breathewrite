@@ -357,7 +357,7 @@ export function AdminCalendar({
                       key={event.id}
                       onClick={() => openEditModal(event)}
                       className="w-full text-left rounded-md px-1.5 py-0.5 text-[10px] leading-tight transition-all hover:shadow-sm truncate block"
-                      style={{ backgroundColor: getClassColor(event, classTypes) + '20', color: getClassColor(event, classTypes), borderLeft: `3px solid ${getClassColor(event, classTypes)}` }}
+                      style={event.deliveryMode === 'IN_PERSON' ? { backgroundColor: '#EBCBBA', color: '#2E3337', borderLeft: '3px solid #2E3337' } : { backgroundColor: '#E9E8E2', color: '#2E3337', borderLeft: '3px solid #6A7382' }}
                     >
                       <span className="font-semibold">{event.startTime}–{event.endTime}</span>
                       <br />
@@ -384,12 +384,12 @@ export function AdminCalendar({
           <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <span className="text-amber-500">●</span> Unpublished
           </span>
-          {activeTypes.map((ct, idx) => (
-            <span key={`${ct.id}-${ct.name}-${idx}`} className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <span className="w-3 h-3 rounded-sm" style={{ backgroundColor: ct.color }} />
-              {ct.name}
-            </span>
-          ))}
+          <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <span className="w-3 h-3 rounded-sm" style={{ backgroundColor: '#E9E8E2', borderLeft: '3px solid #6A7382' }} /> Online classes
+          </span>
+          <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <span className="w-3 h-3 rounded-sm" style={{ backgroundColor: '#EBCBBA', borderLeft: '3px solid #2E3337' }} /> In person classes
+          </span>
         </div>
       </div>
 
