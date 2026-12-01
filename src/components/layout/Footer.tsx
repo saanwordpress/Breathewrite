@@ -8,6 +8,8 @@ import { subscribeNewsletter } from '@/app/actions/newsletter'
 // Matches the WordPress site footer: light newsletter band, then the grey footer with the portrait logo.
 const CONTACT_EMAIL = 'rosalind@breathewrite.co.uk'
 const WP = 'https://breathewrite.co.uk'
+const WHATSAPP = '+44 7749653387'
+const WHATSAPP_URL = 'https://wa.me/447749653387'
 
 function InstagramIcon() {
   return (
@@ -76,11 +78,13 @@ export function Footer() {
         <div className="container mx-auto px-6 md:px-12 py-20 md:py-24 text-center max-w-4xl">
           <h2 className="text-4xl md:text-5xl text-primary mb-6">Be the first to hear</h2>
           <p className="text-base md:text-lg font-light text-primary/85 mb-3">
-            Join our newsletter to be the first to hear about workshops, special events and new offerings
+            Join our newsletter to be the first to hear about retreats, special events and new offerings
           </p>
           <p className="text-base md:text-lg font-light text-primary/85 mb-10">
             For all enquiries or to book a free 15 minute discovery call, please email Rosalind at{' '}
             <a href={`mailto:${CONTACT_EMAIL}`} className="underline underline-offset-4 decoration-accent hover:text-secondary">{CONTACT_EMAIL}</a>
+            {' '}or WhatsApp{' '}
+            <a href={WHATSAPP_URL} target="_blank" rel="noreferrer" className="underline underline-offset-4 decoration-accent hover:text-secondary">{WHATSAPP}</a>
           </p>
           <NewsletterForm />
         </div>
@@ -105,7 +109,7 @@ export function Footer() {
           <div className="space-y-5">
             <h3 className="text-3xl text-white">Connect</h3>
             <div className="flex items-center gap-5">
-              <a href="https://www.instagram.com/breathe8write/" target="_blank" rel="noreferrer" aria-label="Instagram" className="text-white/85 hover:text-accent transition-colors">
+              <a href="https://www.instagram.com/breathewrite_/" target="_blank" rel="noreferrer" aria-label="Instagram" className="text-white/85 hover:text-accent transition-colors">
                 <InstagramIcon />
               </a>
               <a href="https://www.facebook.com/Breathe8Write/" target="_blank" rel="noreferrer" aria-label="Facebook" className="text-white/85 hover:text-accent transition-colors">
@@ -125,6 +129,7 @@ export function Footer() {
           <div className="space-y-5">
             <h3 className="text-3xl text-white">Contact</h3>
             <a href={`mailto:${CONTACT_EMAIL}`} className="block text-white/90 underline underline-offset-4 hover:text-accent">{CONTACT_EMAIL}</a>
+            <a href={WHATSAPP_URL} target="_blank" rel="noreferrer" className="block text-white/90 underline underline-offset-4 hover:text-accent">WhatsApp {WHATSAPP}</a>
           </div>
 
           <div className="space-y-5">
