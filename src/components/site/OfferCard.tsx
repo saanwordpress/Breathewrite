@@ -32,7 +32,7 @@ export function OfferCard({ title, lines, note, cta, href }: { title: string; li
 // Page banner: identical height on every page (laptop and mobile), text centred inside it.
 export function PageHero({ title, intro }: { title: string; intro?: React.ReactNode }) {
   return (
-    <section className="flex min-h-[460px] items-center bg-sand py-12 text-center md:min-h-[400px]">
+    <section className="flex min-h-[540px] items-center bg-sand py-12 text-center md:min-h-[420px]">
       <div className="container mx-auto max-w-3xl px-6 md:px-12">
         <h1 className="mb-5 text-5xl text-primary md:text-6xl">{title}</h1>
         {intro && <div className="space-y-2 text-lg font-light leading-relaxed text-primary/85">{intro}</div>}
