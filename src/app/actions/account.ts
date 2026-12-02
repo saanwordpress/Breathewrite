@@ -2,10 +2,12 @@
 
 import { AuthError } from "next-auth"
 import { redirect } from "next/navigation"
-import { signIn } from "@/auth"
-import { createAccount } from "@/lib/store"
+import { signIn, signOut } from "@/auth"
+import { createAccount, findAccountByEmail, getAccount, setPasswordHash } from "@/lib/store"
 import { hashPassword } from "@/lib/password"
-import { safeCallback } from "@/lib/url"
+import { appBaseUrl, safeCallback } from "@/lib/url"
+import { createResetToken, parseResetToken, verifyResetToken } from "@/lib/password-reset"
+import { sendPasswordReset } from "@/lib/email"
 
 export type FormResult = { error: string } | null
 
@@ -42,4 +44,44 @@ export async function signUp(_prev: FormResult, formData: FormData): Promise<For
 
   await signIn("credentials", { username: email, password, redirectTo: safeCallback(formData.get("callbackUrl")) })
   redirect("/dashboard")
+}
+
+
+export async function logOut() {
+  await signOut({ redirectTo: "/calendar" })
+}
+
+export type ResetRequestResult = { error?: string; sent?: boolean } | null
+
+// Always reports success, so the form can't be used to find out which emails have accounts.
+export async function requestPasswordReset(_prev: ResetRequestResult, formData: FormData): Promise<ResetRequestResult> {
+  const email = String(formData.get("email") ?? "").trim().toLowerCase()
+  if (!email.includes("@")) return { error: "Please enter your email address." }
+  try {
+    const account = await findAccountByEmail(email)
+    if (account?.passwordHash && account.email) {
+      const link = `${await appBaseUrl()}/reset-password?token=${encodeURIComponent(createResetToken(account.id, account.passwordHash))}`
+      await sendPasswordReset(account.email, account.name, link)
+    }
+  } catch (err) {
+    console.error("[RESET] Could not send reset email:", err)
+  }
+  return { sent: true }
+}
+
+export type ResetResult = { error?: string } | null
+
+export async function resetPassword(_prev: ResetResult, formData: FormData): Promise<ResetResult> {
+  const token = String(formData.get("token") ?? "")
+  const password = String(formData.get("password") ?? "")
+  const confirm = String(formData.get("confirmPassword") ?? "")
+  if (password.length < 8) return { error: "Please choose a password of at least 8 characters." }
+  if (password !== confirm) return { error: "The two passwords don't match." }
+  const parsed = parseResetToken(token)
+  const account = parsed ? await getAccount(parsed.userId) : null
+  if (!account?.passwordHash || !verifyResetToken(token, account.passwordHash)) {
+    return { error: "This reset link has expired or has already been used. Please request a new one." }
+  }
+  await setPasswordHash(account.id, await hashPassword(password))
+  redirect(account.role === "ADMIN" ? "/login?as=admin&reset=1" : "/login?reset=1")
 }

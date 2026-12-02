@@ -337,3 +337,11 @@ export async function saveEventMeetingIfEmpty(eventId: string, m: MeetingInfo): 
   }
   return getEventMeeting(eventId)
 }
+
+export async function setPasswordHash(id: string, passwordHash: string): Promise<void> {
+  if (prisma) {
+    await prisma.user.update({ where: { id }, data: { passwordHash } })
+    return
+  }
+  jsonUpdateUser(id, { passwordHash })
+}

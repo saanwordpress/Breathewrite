@@ -3,6 +3,7 @@ import { DM_Sans, Instrument_Sans } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 import { Header } from "@/components/layout/Header";
+import { auth } from "@/auth";
 import { Footer } from "@/components/layout/Footer";
 
 // Same heading font as the WordPress site (Romie, from its theme).
@@ -33,18 +34,21 @@ export const metadata: Metadata = {
   description: "Just Breath. Return to yourself. Reconnect with your intuition. Awaken your creativity.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const session = await auth()
+  const role = (session?.user as { role?: string } | undefined)?.role
+  const account = session?.user ? { isAdmin: role === "ADMIN" } : null
   return (
     <html
       lang="en"
       className={`${romie.variable} ${instrumentSans.variable} ${dmSans.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col font-sans bg-background text-foreground">
-        <Header />
+        <Header account={account} />
         <main className="flex-1 mt-28">
           {children}
         </main>

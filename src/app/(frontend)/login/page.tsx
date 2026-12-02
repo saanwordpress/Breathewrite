@@ -24,6 +24,10 @@ export default async function LoginPage({
             </p>
           </div>
 
+          {sp.reset === "1" && (
+            <p className="rounded-xl bg-muted p-3 text-center text-sm">Your password has been changed. Please log in with your new password.</p>
+          )}
+
           <LoginForm callbackUrl={callbackUrl} adminMode={adminMode} />
 
           {!adminMode && (

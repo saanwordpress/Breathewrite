@@ -9,6 +9,7 @@ import { Menu, X } from 'lucide-react'
 import { buttonVariants } from '../ui/button'
 import { PINK_BUTTON } from '@/lib/ui-classes'
 import { cn } from '@/lib/utils'
+import { logOut } from '@/app/actions/account'
 
 const NAV_LINKS = [
   { name: 'Calendar', href: '/calendar' },
@@ -28,7 +29,7 @@ function Logo({ className = '' }: { className?: string }) {
   )
 }
 
-export function Header() {
+export function Header({ account }: { account: { isAdmin: boolean } | null }) {
   const [isScrolled, setIsScrolled] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const pathname = usePathname()
@@ -82,12 +83,25 @@ export function Header() {
 
         {/* CTAs */}
         <div className="hidden xl:flex items-center gap-5 shrink-0 font-nav text-[15px] font-medium">
-          <Link href="/login?as=admin" className="whitespace-nowrap text-primary/85 hover:text-secondary transition-colors">
-            Admin Login
-          </Link>
-          <Link href="/dashboard" className="whitespace-nowrap text-primary/85 hover:text-secondary transition-colors">
-            Member Login
-          </Link>
+          {account ? (
+            <>
+              <Link href={account.isAdmin ? '/admin' : '/dashboard'} className="whitespace-nowrap text-primary/85 hover:text-secondary transition-colors">
+                {account.isAdmin ? 'Admin Dashboard' : 'My Account'}
+              </Link>
+              <form action={logOut}>
+                <button type="submit" className="whitespace-nowrap text-primary/85 hover:text-secondary transition-colors">Log Out</button>
+              </form>
+            </>
+          ) : (
+            <>
+              <Link href="/login?as=admin" className="whitespace-nowrap text-primary/85 hover:text-secondary transition-colors">
+                Admin Login
+              </Link>
+              <Link href="/dashboard" className="whitespace-nowrap text-primary/85 hover:text-secondary transition-colors">
+                Member Login
+              </Link>
+            </>
+          )}
           <Link href="/calendar" className={cn(buttonVariants(), PINK_BUTTON)}>
             Book Now
           </Link>
@@ -134,12 +148,25 @@ export function Header() {
                 </Link>
               ))}
               <div className="h-px w-full bg-border my-4" />
-              <Link href="/dashboard" className="text-xl font-heading text-primary">
-                Member Login
-              </Link>
-              <Link href="/login?as=admin" className="text-xl font-heading text-primary">
-                Admin Login
-              </Link>
+              {account ? (
+                <>
+                  <Link href={account.isAdmin ? '/admin' : '/dashboard'} className="text-xl font-heading text-primary">
+                    {account.isAdmin ? 'Admin Dashboard' : 'My Account'}
+                  </Link>
+                  <form action={logOut}>
+                    <button type="submit" className="text-xl font-heading text-primary">Log Out</button>
+                  </form>
+                </>
+              ) : (
+                <>
+                  <Link href="/dashboard" className="text-xl font-heading text-primary">
+                    Member Login
+                  </Link>
+                  <Link href="/login?as=admin" className="text-xl font-heading text-primary">
+                    Admin Login
+                  </Link>
+                </>
+              )}
               <Link href="/calendar" className={cn(buttonVariants(), PINK_BUTTON, 'w-full py-6 text-lg mt-4')}>
                 Book Now
               </Link>

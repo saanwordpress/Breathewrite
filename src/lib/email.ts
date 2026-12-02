@@ -159,3 +159,22 @@ export async function sendNewsletterSignup(email: string) {
   if (r.error) console.error('[EMAIL] Newsletter email failed:', r.error)
   return !r.error
 }
+
+export async function sendPasswordReset(email: string, name: string | null, link: string) {
+  if (!resend) {
+    console.warn(`[EMAIL DEV] Password reset for ${email}: ${link}`)
+    return
+  }
+  const { error } = await resend.emails.send({
+    from: senderAddress(),
+    to: [email],
+    subject: 'Reset your Breathe Write password',
+    html: `<div style="font-family:Georgia,serif;max-width:560px;margin:auto;color:#2b2b2b;line-height:1.6">
+<h2 style="font-weight:normal">Hello${name ? ` ${esc(name)}` : ''},</h2>
+<p>We received a request to reset the password for your Breathe Write account.</p>
+<p><a href="${link}" style="background:#EBCBBA;color:#2E3337;padding:12px 22px;border-radius:999px;text-decoration:none">Choose a new password</a></p>
+<p>This link works once and expires in 1 hour. If you didn&rsquo;t ask for this, you can ignore this email and your password will stay the same.</p>
+<p style="color:#777;font-size:13px">Breathe Write</p></div>`,
+  })
+  if (error) console.error('[EMAIL] Password reset email failed:', error)
+}
