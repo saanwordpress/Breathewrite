@@ -1,9 +1,8 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { Bell, Check, Trash2, CheckCircle2 } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Bell, Check, CheckCircle2 } from 'lucide-react'
 import { getNotifications, markNotificationAsRead, markAllNotificationsAsRead } from '@/app/actions/notifications'
-import { Button } from '@/components/ui/button'
 
 type Notification = {
   id: string
@@ -12,102 +11,96 @@ type Notification = {
   createdAt: Date
 }
 
-export function NotificationFeed() {
+// Bell button for the admin header: shows an unread count and opens the notifications list as a dropdown.
+export function NotificationBell() {
   const [notifications, setNotifications] = useState<Notification[]>([])
   const [loading, setLoading] = useState(true)
+  const [open, setOpen] = useState(false)
+  const box = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    fetchNotifications()
+    getNotifications().then(data => {
+      setNotifications(data as Notification[])
+      setLoading(false)
+    })
   }, [])
 
-  const fetchNotifications = async () => {
-    setLoading(true)
-    const data = await getNotifications()
-    setNotifications(data as Notification[])
-    setLoading(false)
-  }
+  // Close when clicking outside or pressing Escape.
+  useEffect(() => {
+    if (!open) return
+    const onClick = (e: MouseEvent) => { if (box.current && !box.current.contains(e.target as Node)) setOpen(false) }
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
+    document.addEventListener('mousedown', onClick)
+    document.addEventListener('keydown', onKey)
+    return () => { document.removeEventListener('mousedown', onClick); document.removeEventListener('keydown', onKey) }
+  }, [open])
 
-  const handleMarkAsRead = async (id: string) => {
-    setNotifications(prev => prev.map(n => n.id === id ? { ...n, isRead: true } : n))
+  const markRead = async (id: string) => {
+    setNotifications(prev => prev.map(n => (n.id === id ? { ...n, isRead: true } : n)))
     await markNotificationAsRead(id)
   }
-
-  const handleMarkAllAsRead = async () => {
+  const markAllRead = async () => {
     setNotifications(prev => prev.map(n => ({ ...n, isRead: true })))
     await markAllNotificationsAsRead()
   }
 
-  const unreadCount = notifications.filter(n => !n.isRead).length
-
-  if (loading) {
-    return (
-      <div className="bg-card border border-border rounded-3xl p-6 h-64 flex items-center justify-center">
-        <p className="text-muted-foreground animate-pulse">Loading notifications...</p>
-      </div>
-    )
-  }
+  const unread = notifications.filter(n => !n.isRead).length
 
   return (
-    <div className="bg-card border border-border rounded-3xl overflow-hidden flex flex-col h-full max-h-[600px]">
-      <div className="p-6 border-b border-border flex items-center justify-between bg-muted/20">
-        <div className="flex items-center gap-3">
-          <div className="relative">
-            <Bell className="w-5 h-5 text-foreground" />
-            {unreadCount > 0 && (
-              <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-500 rounded-full border border-card"></span>
+    <div ref={box} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen(o => !o)}
+        aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'}
+        aria-expanded={open}
+        className="relative flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card transition-colors hover:bg-muted"
+      >
+        <Bell className="h-5 w-5 text-foreground" />
+        {unread > 0 && (
+          <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-medium text-primary">
+            {unread > 99 ? '99+' : unread}
+          </span>
+        )}
+      </button>
+
+      {open && (
+        <div className="absolute right-0 top-12 z-50 flex max-h-[70vh] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-xl">
+          <div className="flex items-center justify-between border-b border-border px-5 py-4">
+            <h2 className="font-sans text-base font-medium">Notifications</h2>
+            {unread > 0 && (
+              <button type="button" onClick={markAllRead} className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
+                <CheckCircle2 className="h-4 w-4" /> Mark all read
+              </button>
             )}
           </div>
-          <h2 className="text-lg font-medium">Notifications</h2>
-        </div>
-        {unreadCount > 0 && (
-          <Button variant="ghost" size="sm" onClick={handleMarkAllAsRead} className="text-xs text-muted-foreground hover:text-foreground">
-            <CheckCircle2 className="w-4 h-4 mr-1" />
-            Mark all read
-          </Button>
-        )}
-      </div>
-
-      <div className="overflow-y-auto flex-grow p-0">
-        {notifications.length === 0 ? (
-          <div className="p-8 text-center text-muted-foreground text-sm font-light">
-            No notifications yet.
-          </div>
-        ) : (
-          <div className="divide-y divide-border">
-            {notifications.map((notification) => (
-              <div 
-                key={notification.id} 
-                className={`p-4 hover:bg-muted/30 transition-colors flex items-start gap-4 ${!notification.isRead ? 'bg-primary/5' : ''}`}
-              >
-                <div className="mt-1">
-                  {!notification.isRead && (
-                    <div className="w-2 h-2 rounded-full bg-accent mt-1.5" />
-                  )}
-                </div>
-                <div className="flex-grow">
-                  <p className={`text-sm ${!notification.isRead ? 'font-medium text-foreground' : 'font-light text-muted-foreground'}`}>
-                    {notification.message}
-                  </p>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    {new Date(notification.createdAt).toLocaleString()}
-                  </p>
-                </div>
-                {!notification.isRead && (
-                  <Button 
-                    variant="ghost" 
-                    size="icon" 
-                    className="h-8 w-8 text-muted-foreground hover:text-primary shrink-0"
-                    onClick={() => handleMarkAsRead(notification.id)}
-                    title="Mark as read"
-                  >
-                    <Check className="w-4 h-4" />
-                  </Button>
-                )}
+          <div className="overflow-y-auto">
+            {loading ? (
+              <p className="p-6 text-center text-sm text-muted-foreground">Loading…</p>
+            ) : notifications.length === 0 ? (
+              <p className="p-6 text-center text-sm font-light text-muted-foreground">No notifications yet.</p>
+            ) : (
+              <div className="divide-y divide-border">
+                {notifications.map(n => (
+                  <div key={n.id} className={`flex items-start gap-3 px-5 py-4 ${!n.isRead ? 'bg-muted' : ''}`}>
+                    <span className={`mt-2 h-2 w-2 shrink-0 rounded-full ${!n.isRead ? 'bg-accent' : 'bg-transparent'}`} />
+                    <div className="flex-grow">
+                      <p className={`text-sm ${!n.isRead ? 'font-medium text-foreground' : 'font-light text-muted-foreground'}`}>{n.message}</p>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {new Date(n.createdAt).toLocaleString('en-GB', { timeZone: 'Europe/London', dateStyle: 'medium', timeStyle: 'short' })}
+                      </p>
+                    </div>
+                    {!n.isRead && (
+                      <button type="button" onClick={() => markRead(n.id)} title="Mark as read" className="shrink-0 rounded-full p-1.5 text-muted-foreground hover:bg-card hover:text-primary">
+                        <Check className="h-4 w-4" />
+                      </button>
+                    )}
+                  </div>
+                ))}
               </div>
-            ))}
+            )}
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   )
 }
