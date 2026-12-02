@@ -19,10 +19,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Prom
       <PageHero
         title="Courses"
         intro={
-          <>
-            <p>Throughout the year, we offer a range of online courses exploring creativity and writing through breathwork.</p>
-            <p>Discover what&rsquo;s coming up below. For further information, please contact Rosalind at {contact}</p>
-          </>
+          <p>Throughout the year, we offer a range of online courses exploring creativity and writing through breathwork. Discover what&rsquo;s coming up below. For further information, please contact Rosalind at {contact}</p>
         }
       />
       <div className="container mx-auto mt-16 flex max-w-6xl flex-col items-center px-6 md:px-12">
@@ -38,7 +35,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Prom
           priority
         />
         <div className="mt-8 flex w-full max-w-md flex-col rounded-3xl border border-border bg-card p-7 text-center shadow-sm">
-          <h3 className="text-3xl text-primary">Heartistry online: Breathe. Flow. Create</h3>
+          <h3 className="text-3xl text-primary">Heartistry online:<br />Breathe, Flow, Create</h3>
           <div className="mt-3 space-y-2 text-base font-light leading-relaxed text-primary/85">
             <p>An 8 week online creative pilgrimage incorporating breathwork, meditation and creative activation exercises.</p>
             <p>Next Course Start Date 07.01.27</p>

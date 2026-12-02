@@ -29,7 +29,7 @@ export default function MembershipPage() {
   return (
     <div className="flex flex-col w-full bg-background pb-24">
       <PageHero
-        title="The Breathe Write Membership"
+        title="Membership"
         intro={
           <>
             <p>Commit to your practice, deepen your connection to your breath and nurture your creativity. Enjoy unlimited live online group sessions each month, with 20% off private sessions and online courses.</p>

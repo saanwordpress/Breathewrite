@@ -160,7 +160,7 @@ export function PublicCalendar() {
           <div className="grid grid-cols-7 gap-px bg-border/30 border border-border/30 rounded-xl overflow-hidden">
             {/* Empty cells before first day */}
             {Array.from({ length: firstDayOfMonth }).map((_, i) => (
-              <div key={`empty-${i}`} className="bg-card min-h-[100px] md:min-h-[130px] p-2" />
+              <div key={`empty-${i}`} className="bg-card min-h-[56px] md:min-h-[130px] p-2" />
             ))}
 
             {/* Day cells */}
@@ -176,7 +176,8 @@ export function PublicCalendar() {
               return (
                 <div
                   key={d}
-                  className={`min-h-[100px] md:min-h-[130px] p-1.5 md:p-2 transition-colors ${
+                  onClick={() => { if (dayEvents.length) document.getElementById(`day-${dateStr}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}
+                  className={`min-h-[56px] md:min-h-[130px] p-1.5 md:p-2 transition-colors ${dayEvents.length ? 'cursor-pointer md:cursor-default' : ''} ${
                     hasUpcoming
                       ? 'bg-card'
                       : isPastDay
@@ -196,8 +197,18 @@ export function PublicCalendar() {
                     </div>
                   </div>
 
+                  {/* Mobile: coloured dots only; the full list sits below the grid */}
+                  {dayEvents.length > 0 && (
+                    <div className="mt-1 flex flex-wrap gap-1 md:hidden">
+                      {dayEvents.map((event, idx) => {
+                        const off = isClassPast(event.date, event.startTime, now) || (!!event.maxPlaces && event.bookingsCount >= event.maxPlaces)
+                        return <span key={idx} className="h-2 w-2 rounded-full" style={{ backgroundColor: off ? INACTIVE.bar : chipOf(event).bar }} />
+                      })}
+                    </div>
+                  )}
+
                   {/* Events */}
-                  <div className="space-y-1">
+                  <div className="hidden space-y-1 md:block">
                     {dayEvents.map((event, idx) => {
                       const eventPast = isClassPast(event.date, event.startTime, now)
                       const full = !eventPast && !!event.maxPlaces && event.bookingsCount >= event.maxPlaces
@@ -246,6 +257,48 @@ export function PublicCalendar() {
                 {name}
               </span>
             ))}
+          </div>
+
+          {/* Mobile: list of the month's classes, easier to read and tap than the small grid */}
+          <div className="mt-6 space-y-6 px-2 pb-4 md:hidden">
+            {Object.keys(eventsByDate).sort().length === 0 && (
+              <p className="py-6 text-center text-sm font-light text-muted-foreground">No classes this month yet.</p>
+            )}
+            {Object.keys(eventsByDate).sort().map(date => {
+              const [y, m, dd] = date.split('-').map(Number)
+              const label = new Date(y, m - 1, dd).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
+              return (
+                <div key={date} id={`day-${date}`} className="scroll-mt-24">
+                  <h3 className="mb-2 font-sans text-sm font-medium text-primary">{label}</h3>
+                  <div className="space-y-2">
+                    {[...eventsByDate[date]].sort((a, b) => a.startTime.localeCompare(b.startTime)).map((event, idx) => {
+                      const eventPast = isClassPast(event.date, event.startTime, now)
+                      const full = !eventPast && !!event.maxPlaces && event.bookingsCount >= event.maxPlaces
+                      const chip = eventPast || full ? INACTIVE : chipOf(event)
+                      return (
+                        <button
+                          key={`${event.id}-${idx}`}
+                          onClick={() => !eventPast && !full && handleEventClick(event)}
+                          disabled={eventPast || full}
+                          className={`flex w-full items-center justify-between gap-3 rounded-xl px-4 py-3 text-left ${eventPast || full ? 'cursor-not-allowed opacity-60' : ''}`}
+                          style={{ backgroundColor: chip.bg, borderLeft: `4px solid ${chip.bar}` }}
+                        >
+                          <span className="min-w-0">
+                            <span className="block text-sm font-medium text-foreground">{event.title}</span>
+                            <span className="block text-xs text-foreground/70">
+                              {event.startTime}–{event.endTime} · {event.deliveryMode === 'IN_PERSON' ? 'In person' : 'Online'}
+                            </span>
+                          </span>
+                          <span className="shrink-0 text-xs font-medium uppercase tracking-wide text-foreground/70">
+                            {eventPast ? 'Past' : full ? 'Full' : 'Book'}
+                          </span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+              )
+            })}
           </div>
         </div>
       )}

@@ -18,7 +18,8 @@ function PassCard({ p, highlight, verb }: { p: PackageDef; highlight: boolean; v
       className={`flex h-full flex-col rounded-3xl border bg-card p-7 shadow-sm ${highlight ? 'border-accent ring-2 ring-accent' : 'border-border'}`}
     >
       <h3 className="text-3xl text-primary">{p.name}</h3>
-      <p className="mt-3 min-h-[3.25rem] text-base font-light leading-relaxed text-primary/85">{p.summary}</p>
+      <p className="mt-3 text-base font-light leading-relaxed text-primary/85">{p.summary}</p>
+      <p className="min-h-[1.75rem] text-base font-light leading-relaxed text-primary/85">(valid for {p.validMonths} {p.validMonths === 1 ? 'month' : 'months'})</p>
       <p className="mt-2 min-h-[1.5rem] text-sm font-light text-muted-foreground">
         {p.note ? <>*<ContraLink label={p.note} /></> : null}
       </p>
@@ -36,7 +37,7 @@ function SectionTitle({ icon, title, intro }: { icon: React.ReactNode; title: st
         <span className="flex h-11 w-11 items-center justify-center rounded-full bg-accent text-primary">{icon}</span>
         {title}
       </h2>
-      {intro && <p className="mt-3 max-w-2xl text-base font-light text-primary/80">{intro}</p>}
+      {intro && <p className="mt-3 text-base font-light text-primary/80 lg:text-[15px]">{intro}</p>}
     </div>
   )
 }
@@ -60,8 +61,8 @@ export default async function PackagesPage({
   return (
     <div className="flex w-full flex-col bg-background pb-24">
       <PageHero
-        title="Breathe Write Passes"
-        intro={<p>Enjoy savings on a series of group sessions and book directly through the calendar. Simply log in to your account and your package will be applied automatically when you book.</p>}
+        title="Passes & Gifts"
+        intro={<p>Enjoy savings on a series of group sessions and book directly through the calendar. Simply log in to your account and your pass will be applied automatically when you book. Give the gift of breathwork to a loved one; sessions can also be purchased as gifts and arranged directly with Rosalind at <a href="mailto:rosalind@breathewrite.co.uk" className="underline underline-offset-4">rosalind@breathewrite.co.uk</a>.</p>}
       />
 
       <div className="container mx-auto max-w-6xl px-6 md:px-12">
