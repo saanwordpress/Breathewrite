@@ -1,7 +1,8 @@
 'use client'
 
-import { useMemo, useState } from 'react'
-import { Download, Mail, Search } from 'lucide-react'
+import { useMemo, useState, useTransition } from 'react'
+import { Download, Mail, Search, Trash2 } from 'lucide-react'
+import { deleteCustomer } from '@/app/actions/members'
 import { Button } from '@/components/ui/button'
 
 export type MemberRow = {
@@ -29,14 +30,27 @@ function toCsv(rows: MemberRow[]): string {
 export function MembersTable({ members }: { members: MemberRow[] }) {
   const [q, setQ] = useState('')
   const [filter, setFilter] = useState<'all' | 'members' | 'active'>('all')
+  const [removed, setRemoved] = useState<string[]>([])
+  const [busy, start] = useTransition()
+
+  const remove = (m: MemberRow) => {
+    if (!confirm(`Permanently delete ${m.name} (${m.email})?
+
+This removes their account, bookings, passes and payment records from the site, and cancels any membership. It cannot be undone. (Payments already taken stay in Mollie.)`)) return
+    start(async () => {
+      const r = await deleteCustomer(m.id)
+      if (r.error) alert(r.error)
+      else setRemoved(x => [...x, m.id])
+    })
+  }
 
   const rows = useMemo(() => {
     const t = q.trim().toLowerCase()
-    return members.filter(m =>
+    return members.filter(m => !removed.includes(m.id) &&
       (filter === 'all' || (filter === 'members' ? m.status.startsWith('Member') : m.active)) &&
       (!t || m.name.toLowerCase().includes(t) || m.email.toLowerCase().includes(t))
     )
-  }, [members, q, filter])
+  }, [members, q, filter, removed])
 
   const exportCsv = () => {
     const blob = new Blob(['﻿' + toCsv(rows)], { type: 'text/csv;charset=utf-8' })
@@ -90,7 +104,7 @@ export function MembersTable({ members }: { members: MemberRow[] }) {
               <th className="px-6 py-4 font-medium">Bookings</th>
               <th className="px-6 py-4 font-medium">Spent</th>
               <th className="px-6 py-4 font-medium">Joined</th>
-              <th className="px-6 py-4 font-medium text-right">Contact</th>
+              <th className="px-6 py-4 font-medium text-right">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
@@ -112,12 +126,15 @@ export function MembersTable({ members }: { members: MemberRow[] }) {
                 <td className="px-6 py-4">{m.bookings}</td>
                 <td className="px-6 py-4 whitespace-nowrap">{gbp(m.spent)}</td>
                 <td className="px-6 py-4 whitespace-nowrap text-muted-foreground">{m.joined}</td>
-                <td className="px-6 py-4 text-right">
+                <td className="px-6 py-4 text-right whitespace-nowrap">
                   {m.email && (
                     <a href={`mailto:${m.email}`} title={`Email ${m.name}`} className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground hover:bg-card hover:text-foreground">
                       <Mail className="h-4 w-4" />
                     </a>
                   )}
+                  <button type="button" disabled={busy} onClick={() => remove(m)} title={`Delete ${m.name}`} className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground hover:bg-card hover:text-destructive disabled:opacity-50">
+                    <Trash2 className="h-4 w-4" />
+                  </button>
                 </td>
               </tr>
             ))}
