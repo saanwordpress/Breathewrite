@@ -23,9 +23,9 @@ export const PACKAGES: PackageDef[] = [
   // Breathwork passes (group sessions)
   { slug: 'origen', name: 'Origen', summary: '3 x 60 min Breathe & Flow sessions', price: 40, validMonths: 3, credits: 3, classSlugs: ['breathe-flow'] },
   { slug: 'chrysalis', name: 'Chrysalis', summary: '3 x 120 min Neurodynamic sessions', price: 65, validMonths: 3, credits: 3, classSlugs: ['neurodynamic'], note: CONTRA },
-  { slug: 'quill', name: 'Scribe', summary: '2 x 120 min Breathe & Write sessions', price: 65, validMonths: 3, credits: 2, classSlugs: ['breathe-write'] },
-  { slug: 'revive', name: 'Rise', summary: '3 x 60 min Breathe & Flow sessions', price: 65, validMonths: 3, credits: 3, classSlugs: ['breathe-flow'] },
-  { slug: 'imago', name: 'Imago', summary: '3 x 120 min Neurodynamic sessions', price: 115, validMonths: 3, credits: 3, classSlugs: ['neurodynamic'], note: CONTRA },
+  { slug: 'quill', name: 'Scribe', summary: '3 x 120 min Breathe & Write sessions', price: 65, validMonths: 3, credits: 3, classSlugs: ['breathe-write'] },
+  { slug: 'revive', name: 'Rise', summary: '5 x 60 min Breathe & Flow sessions', price: 65, validMonths: 3, credits: 5, classSlugs: ['breathe-flow'] },
+  { slug: 'imago', name: 'Imago', summary: '5 x 120 min Neurodynamic sessions', price: 115, validMonths: 3, credits: 5, classSlugs: ['neurodynamic'], note: CONTRA },
   // Unlimited passes
   { slug: 'tribe', name: 'Tribe', summary: 'Unlimited group online sessions & 20% off private sessions', price: 85, validMonths: 1, credits: null, privateDiscount: 0.2, note: CONTRA },
   { slug: 'tribe-gold', name: 'Tribe Gold', summary: 'Unlimited group online sessions & 20% off private sessions', price: 230, validMonths: 3, credits: null, privateDiscount: 0.2, note: CONTRA },
