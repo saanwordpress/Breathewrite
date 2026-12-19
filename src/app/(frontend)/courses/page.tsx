@@ -32,8 +32,8 @@ export default async function CoursesPage({ searchParams }: { searchParams: Prom
           src="/brand/heartistry-flyer-2027.jpg"
           alt="Heartistry: Breathe, Flow, Create. An 8-week online creative pilgrimage. Next course starting 21.01.27, £195, early bird £155 until midnight on 26 December 2026, 15 spaces available."
           width={900}
-          height={1414}
-          className="h-auto w-full max-w-md rounded-3xl shadow-sm"
+          height={1456}
+          className="h-auto w-full max-w-md shadow-sm"
           priority
         />
         <div className="mt-8 flex w-full max-w-md flex-col rounded-3xl border border-border bg-card p-7 text-center shadow-sm">
