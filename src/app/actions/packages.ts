@@ -3,7 +3,7 @@
 import { redirect } from 'next/navigation'
 import { auth } from '@/auth'
 import { getAccount } from '@/lib/store'
-import { getPackage, packagePagePath } from '@/lib/packages'
+import { currentPrice, getPackage, packagePagePath } from '@/lib/packages'
 import { countPurchases, discounted, privateDiscount } from '@/lib/package-store'
 import { getMembership } from '@/lib/bookings'
 import { createPayment, gbp, isMollieConfigured, updatePayment } from '@/lib/mollie'
@@ -29,7 +29,7 @@ export async function buyPackage(slug: string): Promise<PackageCheckoutResult> {
   }
 
   // Members and Tribe pass holders get 20% off private sessions.
-  let price = pkg.price
+  let price = currentPrice(pkg)
   if (pkg.kind === 'private') {
     const membership = await getMembership(account.id)
     const off = await privateDiscount(account.id, membership, { title: pkg.name, startTime: '', endTime: '', category: 'PRIVATE' }, new Date())

@@ -14,6 +14,7 @@ export type PackageDef = {
   isGift?: boolean // private-session gifts: sessions are arranged with Rosalind by email
   kind?: 'private' | 'course' // sold on /private-classes or /courses instead of /packages
   capacity?: number // stop selling after this many purchases (courses)
+  earlyBird?: { price: number; until: string } // lower price until this moment (ISO time); then `price` applies
   classSlug?: string // the admin class a private session is for
 }
 
@@ -41,7 +42,7 @@ export const PACKAGES: PackageDef[] = [
   { slug: 'private-ceo-1', name: 'Private 1:1 | 20 mins | The CEO', summary: '1 x Private 20 min CEO session', price: 35, validMonths: 3, credits: 1, classSlug: 'private-ceo', kind: 'private' },
   { slug: 'couples-breathe-flow-1', name: 'Couples | 90 mins | Breathe & Flow', summary: '1 x Couples 90 min Breathe & Flow session', price: 95, validMonths: 3, credits: 1, classSlug: 'couples-breathe-flow', kind: 'private' },
   // Courses
-  { slug: 'heartistry-2027-01', name: 'Heartistry online: Breathe. Flow. Create', summary: '8 week online course starting 7 January 2027', price: 275, validMonths: 4, credits: null, kind: 'course', capacity: 15 },
+  { slug: 'heartistry-2027-01', name: 'Heartistry online: Breathe. Flow. Create', summary: '8 week online course starting 21 January 2027', price: 195, earlyBird: { price: 155, until: '2026-12-27T00:00:00Z' }, validMonths: 4, credits: null, kind: 'course', capacity: 15 },
 ]
 
 export const CONTRAINDICATIONS_URL = 'https://breathewrite.co.uk/contraindications/'
@@ -94,4 +95,9 @@ export function packageValidUntil(purchasedAt: Date, months: number): Date {
   const lastDayOfTarget = new Date(Date.UTC(y, m + 1, 0)).getUTCDate()
   const day = Math.min(purchasedAt.getUTCDate(), lastDayOfTarget)
   return new Date(Date.UTC(y, m, day - 1, 23, 59, 59))
+}
+
+// Price right now: the early bird price until its end time, otherwise the normal price.
+export function currentPrice(pkg: PackageDef, now = new Date()): number {
+  return pkg.earlyBird && now < new Date(pkg.earlyBird.until) ? pkg.earlyBird.price : pkg.price
 }
